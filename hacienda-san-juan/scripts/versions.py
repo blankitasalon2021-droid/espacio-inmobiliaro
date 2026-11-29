@@ -86,7 +86,7 @@ def v1():
     # price
     t0, t1 = TL['Y']
     rows = [(text_img('PRECIO', cinzel(36, 500), BEIGE, tr=12), 0.2),
-            (text_img('USD 355,000', cinzel(112, 700), WHITE, tr=2), 0.45),
+            (text_img('USD 365,000', cinzel(112, 700), WHITE, tr=2), 0.45),
             (text_img('211 m² de construcción', cinzel(42, 500), WHITE, tr=3), 1.1),
             (text_img('terreno 7 × 18 m', cinzel(42, 500), WHITE, tr=3), 1.35),
             (text_img('3 habitaciones · 2.5 baños', cinzel(42, 500), WHITE, tr=3), 1.6)]
@@ -191,7 +191,7 @@ def v2():
         x = int(CX - (row.width - 2 * row.off) / 2)
         L.append(Layer(row, x, y, t0 + 0.45 + 0.3 * i, t1 - 0.05, fin=0.3, fout=0.3, anim='slide_l', dist=60, sfx='tick'))
         y += 92
-    pr = shadow(text_img('USD 355,000', cinzel(120, 800), WHITE, tr=2), 12, 220, 4)
+    pr = shadow(text_img('USD 365,000', cinzel(120, 800), WHITE, tr=2), 12, 220, 4)
     x, _ = place_center(pr, CX, 0)
     L.append(Layer(pr, x, y + 30, t0 + 1.5, t1 - 0.05, fin=0.4, fout=0.3, anim='pop', sfx='hit'))
     L += caption_layers('pop')
@@ -245,8 +245,8 @@ def v3():
     t0, t1 = TL['Y']
     usd = shadow(text_img('USD', cinzel(52, 700), WHITE, tr=10), 8, 200, 2)
     x, _ = place_center(usd, CX, 0); L.append(Layer(usd, x, 320, t0 + 0.3, t1 - 0.05, fin=0.5, fout=0.3, anim='rise', sfx='swish'))
-    pw = shadow(text_img('355,000', cinzel(150, 800), WHITE, tr=3), 12, 220, 4)
-    pb = shadow(text_img('355,000', cinzel(150, 800), BEIGE, tr=3), 12, 220, 4)
+    pw = shadow(text_img('365,000', cinzel(150, 800), WHITE, tr=3), 12, 220, 4)
+    pb = shadow(text_img('365,000', cinzel(150, 800), BEIGE, tr=3), 12, 220, 4)
     x, _ = place_center(pw, CX, 0)
     L.append(Layer(pw, x, 385, t0 + 0.5, t1 - 0.05, fin=0.5, fout=0.3, anim='pop', sfx='hit'))
     L.append(Layer(pb, x, 385, t0 + 1.4, t1 - 0.05, fin=0.5, fout=0.3, anim='fade', sfx='shimmer'))
