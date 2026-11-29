@@ -149,6 +149,8 @@ def main():
                           '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', out], stdin=subprocess.PIPE)
     for n in range(NF):
         t = n / FPS
+        for sg in segs:                      # free readers of segments already played
+            if sg.s['t1'] + HND < t: sg.r.close()
         img = render(t)
         if t > TOTAL - 0.35: img = img * max(0, (TOTAL - t) / 0.35)
         p.stdin.write((np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8).tobytes())
