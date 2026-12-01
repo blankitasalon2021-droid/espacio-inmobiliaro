@@ -94,7 +94,7 @@ def layers(e):
     # ---- social area labels
     for w_, txt in [('jardín', 'JARDÍN'), ('español', 'CORREDOR ESPAÑOL')]:
         tt = wt(words, w_)
-        L.append(Layer(big(txt, 300, 88), tt - 0.1, tt + 1.3, fin=0.25, fout=0.2, anim='pop', sfx='pop'))
+        L.append(Layer(big(txt, 300, 88 if len(txt) < 10 else 66), tt - 0.1, tt + 1.3, fin=0.25, fout=0.2, anim='pop', sfx='pop'))
     for k, (w_, txt) in enumerate([('sala', 'SALA'), ('comedor', 'COMEDOR'), ('cocina', 'COCINA')]):
         tt = wt(words, w_)
         L.append(Layer(big(txt, 280 + k * 120, 84, BEIGE if k == 1 else WHITE), tt - 0.05, e.end('o', -0.1), fin=0.25, fout=0.2, anim='pop', sfx='pop'))
