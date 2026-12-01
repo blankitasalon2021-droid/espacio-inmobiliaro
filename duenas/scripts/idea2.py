@@ -1,6 +1,7 @@
 # IDEA 2 — "Recorrido rápido": dinámica para TikTok. Logo: se arma.
 import sys
 from engine import *
+import subprocess
 
 VOICE = [('2389', 2.05, 9.25, 'a', 0.15),
          ('2393', 1.40, 11.0, 'b', -0.10),
@@ -8,6 +9,31 @@ VOICE = [('2389', 2.05, 9.25, 'a', 0.15),
          ('2398', 1.50, 8.50, 'k', 0.20),
          ('2406', 2.80, 9.95, 'r', 0.15),
          ('2409', 5.75, 10.95, 'w', 0.25)]
+
+def graded_file(path, n, t, look='punch'):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-frames:v', '1', '-vf',
+                          f'scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},' + grade_filter(n, t, look),
+                          '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout
+    return np.frombuffer(raw, np.uint8).reshape(H, W, 3).astype(np.float32)
+
+def furnish(n, t, ai_path, t_rev=0.55, d_rev=0.9):
+    """Empty room -> AI-staged room with a soft light sweep (left to right)."""
+    cache = {}
+    def gen(k, N):
+        if not cache:
+            cache['a'] = still(n, t, 'punch'); cache['b'] = graded_file(ai_path, n, t)
+        a, b = cache['a'], cache['b']
+        tt = k / FPS; p = clamp((tt - t_rev) / d_rev)
+        q = e_out(p) if p < 1 else 1.0
+        x = np.arange(W, dtype=np.float32)[None, :, None]
+        edge = -200 + q * (W + 400)
+        m = np.clip((edge - x) / 160 + 0.5, 0, 1)
+        glow = np.exp(-((x - edge) / 50) ** 2) * (0 < p < 1) * 90
+        img = a * (1 - m) + b * m + glow
+        return zoom_frame(img, 1.0 + 0.07 * k / max(N - 1, 1))
+    return gen
+
+AI = P('ai')
 
 SEGS = [
     dict(id='a', sync=0, dur=7.4),
@@ -17,14 +43,14 @@ SEGS = [
     dict(id='e', src='2364', ss=0.5, dur=3.7, tr=('flash', 0.3), zoom=(1.0, 1.12)),
     dict(id='f', sync=2, dur=2.6, tr=('zoom', 0.3)),
     dict(id='g', src='2370', ss=0.5, dur=1.0, tr=('whipL', 0.25)),
-    dict(id='h', src='2387', ss=0.5, dur=1.0, tr=('whipR', 0.25)),
+    dict(id='h', py=furnish('2387', 1.0, P('ai', 'hab_vigas_ai_al.png')), dur=2.7, tr=('whipR', 0.25)),
     dict(id='i', src='2382', ss=1.0, dur=1.1, tr=('whipL', 0.25)),
     dict(id='j', py=plate('2381', 2.0, blur=20, z=(1.0, 1.08), grad=lambda im: vino_grad(im, 0.5), look='punch'),
          dur=3.4, tr=('flash', 0.3)),
     dict(id='k', sync=3, dur=2.6, tr=('twirl', 0.35)),
     dict(id='l', src='2399', ss=0.3, dur=1.0, tr=('whipL', 0.25)),
     dict(id='m', src='2367', ss=6.5, dur=1.0, tr=('whipR', 0.25)),
-    dict(id='n', src='2371', ss=9.5, dur=1.8, tr=('zoom', 0.25)),
+    dict(id='n', py=furnish('2371', 11.0, P('ai', 'sala_ai_al.png'), 0.35, 0.9), dur=3.0, tr=('zoom', 0.25)),
     dict(id='o', src='2376', ss=0.3, dur=1.4, tr=('whipL', 0.25)),
     dict(id='p', src='2402', ss=0.3, dur=1.3, tr=('zoom', 0.25)),
     dict(id='q', src='2380', ss=7.0, dur=1.3),
@@ -122,6 +148,13 @@ def layers(e):
         d.rounded_rectangle((x0, y, x0 + w, y + h), radius=h / 2, fill=VINO + (255,), outline=BEIGE + (255,), width=3)
         dtext(d, W / 2 - 30, y + 26, txt, f, WHITE, tr=3)
     L.append(Layer(blk(badge, 12, 160), v0 + 1.5, e.end('v', 0.2), fin=0.4, fout=0.3, anim='pop', sfx='pop'))
+    # ---- AI staging tag (disclosure)
+    def tag(d, _):
+        txt = 'AMBIENTACIÓN VIRTUAL'; f = czb(26); w = tw(txt, f, 3) + 50; h = 50; x0 = 80; y = 1560 - 80
+        d.rounded_rectangle((x0, y, x0 + w, y + h), radius=h / 2, fill=VINO + (225,), outline=BEIGE + (220,), width=2)
+        dtext(d, x0 + 25, y + 11, txt, f, WHITE, tr=3, anchor='l')
+    for sid, tr_ in (('h', 0.55), ('n', 0.35)):
+        L.append(Layer(blk(tag, 6, 120), e.t(sid, tr_ + 0.6), e.end(sid, -0.05), fin=0.3, fout=0.15, anim='rise', amt=10))
     # ---- captions word by word, keyword colour
     L += captions(words, dict(kind='word', font=czb, size=64, y=1310, upper=True, maxw=2, maxlen=16))
     L += end_card(e.t('x', 0.4), e.total + 0.1, mode='assemble')
@@ -129,6 +162,9 @@ def layers(e):
 
 def sfx(e, fx):
     trans_sfx(e, fx)
+    for sid, tr_ in (('h', 0.55), ('n', 0.35)):
+        fx.whoosh(e.t(sid, tr_ + 0.5), 0.9, 0.2, 600, 9000)
+        fx.shimmer(e.t(sid, tr_ + 0.2), 0.16, 1.2)
 
 def music(e, work):
     out = f'{work}/music_raw.wav'
