@@ -95,7 +95,7 @@ def layers(e):
     words = e.word_times(words_db(), FIXES)
     # ---- opening: letter by letter
     L += letters('TU HOGAR', 360, 0.5, e.t('b', 0.5), 96, WHITE, czb, 12)
-    L += letters('te espera', 500, 1.3, e.t('b', 0.5), 64, BEIGE, cz, 8)
+    L += letters('te espera', 470, 1.3, e.t('b', 0.5), 120, BEIGE, scr, 0)
     L.append(Layer(thin('SAN MIGUEL DUEÑAS', 640, 38, WHITE, 14), 2.4, e.t('b', 0.5), fin=0.8, fout=0.6, sfx='shimmer'))
     L.append(Layer(canvas(), 0.5, 1.0, sfx='shimmer'))   # sound for the letters
     # ---- price mention, thin
@@ -138,21 +138,21 @@ def layers(e):
     def frame_(d, _):
         d.rectangle((70, 150, W - 150, H - 330), outline=WHITE + (235,), width=3)
     L.append(Layer(canvas() if False else blk(frame_, 6, 120), q0 + 0.2, e.end('q', 0.2), fin=0.5, fout=0.4, anim='drop', sfx='shutter'))
-    L.append(Layer(thin('EDICIÓN SAN MIGUEL DUEÑAS  ·  DIC 2026', 190, 26, WHITE, 6), q0 + 0.4, e.end('q', 0.2), fin=0.5, fout=0.4))
-    L.append(Layer(thin('PORTAL DE', 240, 46, BEIGE, 26), q0 + 0.5, e.end('q', 0.2), fin=0.5, fout=0.4))
-    L.append(Layer(blk(lambda d, _: dtext(d, W / 2 - 40, 290, 'LAS ROSAS', czb(140), WHITE, tr=6), 12, 220), q0 + 0.6, e.end('q', 0.2), fin=0.6, fout=0.4, anim='drop', sfx='hit'))
+    L.append(Layer(thin('EDICIÓN SAN MIGUEL DUEÑAS  ·  DIC 2026', 180, 26, WHITE, 6), q0 + 0.4, e.end('q', 0.2), fin=0.5, fout=0.4))
+    L.append(Layer(thin('PORTAL DE', 222, 44, BEIGE, 26), q0 + 0.5, e.end('q', 0.2), fin=0.5, fout=0.4))
+    L.append(Layer(blk(lambda d, _: dtext(d, W / 2 - 40, 320, 'LAS ROSAS', czb(132), WHITE, tr=6), 12, 220), q0 + 0.6, e.end('q', 0.2), fin=0.6, fout=0.4, anim='drop', sfx='hit'))
     cover = [(0, 'Casa en venta', scr(86), BEIGE, 1000), (1, '$285,000', czb(120), WHITE, 1080),
-             (2, '3 HABITACIONES CON BAÑO PRIVADO', czb(34), WHITE, 1230), (3, '188 M²  ·  TERRENO 8 × 15 M', czb(34), WHITE, 1282),
-             (4, 'FINANCIAMIENTO BANCARIO', czb(34), BEIGE, 1334)]
+             (2, '3 HABITACIONES CON BAÑO PRIVADO', czb(38), WHITE, 1230), (3, '188 M²  ·  TERRENO 8 × 15 M', czb(38), WHITE, 1285),
+             (4, 'FINANCIAMIENTO BANCARIO', czb(38), BEIGE, 1340)]
     for k, txt, fnt, col, y in cover:
         L.append(Layer(blk(lambda d, _, txt=txt, fnt=fnt, col=col, y=y: d.text((115, y), txt, font=fnt, fill=col), 10, 220),
                        q0 + 1.0 + 0.35 * k, e.end('q', 0.2), fin=0.45, fout=0.4, anim='slide', dx=-80, amt=0, sfx='pop' if k == 1 else 'tick'))
     # ---- day to night caption (no captions from Dani here)
     s0 = e.t('s')
-    L.append(Layer(blk(lambda d, _: dtext(d, W / 2 - 30, 330, 'de día', scr(110), WHITE), 9, 200), s0 + 0.3, s0 + 2.0, fin=0.6, fout=0.5))
+    L.append(Layer(blk(lambda d, _: dtext(d, W / 2 - 30, 330, 'de día', scr(130), WHITE), 9, 200), s0 + 0.3, s0 + 2.0, fin=0.6, fout=0.5))
     L.append(Layer(blk(lambda d, _: dtext(d, W / 2 - 30, 330, 'y de noche', scr(110), BEIGE), 9, 200), s0 + 2.4, e.end('s', 0.3), fin=0.8, fout=0.5, sfx='bloom'))
     # ---- captions: small, lowercase (small caps), under the person
-    L += captions(words, dict(kind='chunk', font=cz, size=42, y=1400, upper=False, key_color=False, maxw=4, maxlen=26))
+    L += captions(words, dict(kind='chunk', font=cz, size=52, y=1390, upper=False, key_color=False, maxw=4, maxlen=26))
     L += end_card(e.t('t', 0.7), e.total + 0.1, mode='fade')
     return L
 
