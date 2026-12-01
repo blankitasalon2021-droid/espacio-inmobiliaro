@@ -1,0 +1,8 @@
+norm/
+seg/
+work/
+st/
+out/
+aud/
+*.wav
+scripts/__pycache__/
