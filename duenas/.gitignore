@@ -6,3 +6,7 @@ out/
 aud/
 *.wav
 scripts/__pycache__/
+ai/*
+!ai/*_ai_al.png
+!ai/sala.jpg
+!ai/hab_vigas.jpg
