@@ -1,7 +1,7 @@
 # Idea 2 (estilo referencias) — "House tour rápido": precio + "pasa", luego un corte por compás con el nombre de cada espacio.
 import sys, common
 from common import *
-common.STYLE.update(grade='airy', voice='elegant')
+common.STYLE.update(grade='airy', voice='elegant', vivid=True)
 
 BPM = 110; BEAT = 60 / BPM; STEP = 2 * BEAT          # un corte cada 2 tiempos (~1.09 s)
 Z = lambda a, b, **k: dict(zoom=(a, b), **k)

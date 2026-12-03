@@ -1,7 +1,7 @@
 # Idea 1 (estilo referencias) — "Precio primero": gancho con el precio, voz continua, palabras gigantes detrás de Blanca.
 import sys, common
 from common import *
-common.STYLE.update(grade='airy', voice='elegant')
+common.STYLE.update(grade='airy', voice='elegant', vivid=True)
 
 Z = lambda a, b, **k: dict(zoom=(a, b), **k)
 BEATS = [

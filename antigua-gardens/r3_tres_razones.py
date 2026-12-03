@@ -1,7 +1,7 @@
 # Idea 3 (estilo referencias) — "3 razones": números gigantes detrás de Blanca; el precio se revela al final.
 import sys, common
 from common import *
-common.STYLE.update(grade='airy', voice='elegant')
+common.STYLE.update(grade='airy', voice='elegant', vivid=True)
 
 Z = lambda a, b, **k: dict(zoom=(a, b), **k)
 BEATS = [

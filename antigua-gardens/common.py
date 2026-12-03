@@ -130,7 +130,7 @@ def line_range(clip, i0=0, i1=None):
 def norm_word(w): return re.sub(r'[^\wáéíóúñü$²]', '', w.lower())
 
 # ---------------------------------------------------------------- gradación de color
-STYLE = {'grade': 'classic', 'voice': 'classic'}
+STYLE = {'grade': 'classic', 'voice': 'classic', 'vivid': False}
 _GR = {}
 def grade(src):
     if src in _GR: return _GR[src]
@@ -424,7 +424,16 @@ def grade_airy(src):
         elif rb < 1.02: rr, bb = 1.025, 0.98    # frío/gris -> cálido
     sat = 1.0 if night else (1.12 if sky else 1.06)
     curve = "0/0.02 0.2/0.22 0.5/0.55 0.8/0.86 1/0.99" if not night else "0/0 0.25/0.23 0.6/0.62 1/1"
-    f = (f"colorchannelmixer=rr={rr}:bb={bb},eq=gamma={g:.3f}:saturation={sat}:contrast=1.03,"
+    con = 1.03; vib = ''
+    if STYLE.get('vivid'):
+        # colores vivos: más saturación en tonos apagados (vibrance), contraste, cielo y vegetación más intensos
+        sat = 1.12 if night else (1.26 if sky else 1.10)
+        con = 1.09
+        if not sky and not night: bb *= 1.025; rr *= 0.99     # blancos limpios en interiores
+        curve = "0/0 0.18/0.16 0.5/0.54 0.82/0.88 1/0.99" if not night else "0/0 0.25/0.22 0.6/0.63 1/1"
+        vib = (",vibrance=intensity=0.35:rbal=0.9:gbal=1.1:bbal=1.25" if sky or night else
+               ",vibrance=intensity=0.18:rbal=0.6:gbal=1.0:bbal=1.3")
+    f = (f"colorchannelmixer=rr={rr}:bb={bb},eq=gamma={g:.3f}:saturation={sat}:contrast={con}{vib},"
          f"curves=master='{curve}',unsharp=5:5:0.35:5:5:0")
     _GR[src] = f; return f
 
