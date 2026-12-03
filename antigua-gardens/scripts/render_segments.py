@@ -20,7 +20,7 @@ def stats(src, ss, dur, pre):
 def grade(s, pre):
     m, med = stats(s['src'], s['ss'], s['dur'], pre)
     br = m[2] / m[0]
-    exterior = s['src'] in ('IMG_2486', 'IMG_2537', 'IMG_2541', 'IMG_2539')
+    exterior = s['src'] in ('IMG_2486', 'IMG_2537', 'IMG_2541', 'IMG_2539', 'IMG_2545', 'IMG_2546', 'IMG_2608')
     # white balance toward warm-neutral (keep creams/terracotta authentic)
     target = 0.93 if not exterior else 1.0
     rg = gg = bg = 1.0
@@ -34,6 +34,7 @@ def grade(s, pre):
     g = math.log(max(med, 5) / 255) / math.log(tgt / 255)
     g = 1 + (g - 1) * 0.8
     g = min(max(g, 0.88), 1.45)
+    if s.get('night'): g = 1.08
     sat = 1.10 if not exterior else 1.14
     curve = "0/0.015 0.12/0.11 0.5/0.52 0.82/0.86 1/0.985"
     # subtle golden warmth in highlights, neutral-cool shadows (luxury look)
@@ -41,7 +42,7 @@ def grade(s, pre):
     f = (f"colorchannelmixer=rr={rg:.3f}:gg={gg:.3f}:bb={bg:.3f},"
          f"eq=gamma={g:.3f}:saturation={sat}:contrast=1.05,"
          f"curves=master='{curve}',{look}")
-    if exterior:   # lift subject/shadows on backlit dusk terrace, keep sky
+    if exterior and not s.get('night'):   # lift subject/shadows on backlit dusk terrace, keep sky
         f += "curves=r='0/0 0.25/0.29 1/1':g='0/0 0.25/0.29 1/1':b='0/0 0.25/0.285 1/1',"
     return f, dict(br=round(br, 2), med=round(med), gamma=round(g, 3), rg=round(rg, 3), bg=round(bg, 3))
 
@@ -65,7 +66,7 @@ def render(s):
         z = s['push']; D = s['dur']
         vf += (f"scale=w='trunc({W}*(1+{z}*t/{D})/2)*2':h='trunc({H}*(1+{z}*t/{D})/2)*2':eval=frame:flags=bicubic,"
                f"crop={W}:{H}:(iw-{W})/2:(ih-{H})/2,")
-    vf += "hqdn3d=1.2:1.2:2.5:2.5,unsharp=5:5:0.45:5:5:0,"
+    vf += ("hqdn3d=4:3:6:6," if s.get('night') else "") + "hqdn3d=1.2:1.2:2.5:2.5,unsharp=5:5:0.45:5:5:0,"
     vf += gf
     if s.get('closing'):
         vf += "gblur=sigma=22,eq=brightness=-0.12:saturation=0.95:contrast=0.95,vignette=angle=PI/4,"

@@ -38,7 +38,7 @@ for p, t in placed:
 savewav('aud/voice_bus.wav', voice)
 
 # 2) Original score with section markers matching the edit
-sect = [0, tl['c'][0], tl['i'][0], tl['m'][0], tl['p'][0]]
+sect = [0, tl['c'][0], tl['l'][0], tl['s'][0], tl['w'][0]]
 run(['python3', 'scripts/music.py', str(TOTAL), 'aud/music_raw.wav', ','.join(f'{s:.2f}' for s in sect)])
 
 # 3) Soft "air" swells at key transitions (filtered noise, very discreet)
@@ -54,7 +54,7 @@ def swell(t_center, dur=1.1, gain=0.06, f0=600, f1=4500):
     env = np.sin(np.pi * np.clip(tt / dur, 0, 1)) ** 2.5
     y = y / np.max(np.abs(y)) * env * gain
     i = int((t_center - dur * 0.6) * SR); j = min(N, i + n); fx[:, i:j] += y[:, :j - i]
-for key in ['b', 'd', 'n', 'p']:
+for key in ['b', 'e', 't', 'w']:
     swell(tl[key][0] + 0.2)
 savewav('aud/fx.wav', fx)
 

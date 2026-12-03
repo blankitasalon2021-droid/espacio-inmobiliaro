@@ -89,12 +89,8 @@ def label(top, ital=None, y=300):
     return blk(fn, 10, 200, halo=110)
 
 FEAT = [
-    ('c', 'DOS NIVELES', 'arquitectura colonial moderna', 0.2, -0.1),
-    ('g', 'COCINA EQUIPADA', None, 0.2, -0.3),
-    ('h', None, 'detalles en madera', 0.3, -0.1),
-    ('i', 'SEGUNDO NIVEL', 'con sala familiar', 0.2, -0.1),
-    ('j', '4 HABITACIONES', 'todas con baño privado', 0.15, -0.05),
-    ('k', '2 MÁSTER', 'con walk-in closet', 0.15, -0.1),
+    ('c', 'DOS NIVELES', 'arquitectura colonial moderna', 0.25, -0.1),
+    ('i', None, 'detalles en madera', 0.35, -0.1),
 ]
 for sid, top, ital, a, b in FEAT:
     s0, s1 = tl[sid]
@@ -137,8 +133,8 @@ for clip, chunks in SUBS.items():
 
 
 # ---------------- Closing card (over blurred volcano view) ----------------
-p0, p1 = tl['p']
-A0 = p0 + 0.6; A1 = p0 + 4.3
+p0, p1 = tl['w']
+A0 = p0 + 0.45; A1 = p0 + 4.0
 B0 = A1 - 0.3; B1 = TOTAL
 layers.append(Layer(blk(lambda d: (dtext(d, W/2, 470, 'RESIDENCIA EN VENTA', mont(30, 600), WHITE, tr=12),
                                    dtext(d, W/2, 520, 'ANTIGUA GARDENS', corm(70, 600), WHITE, tr=8))),
