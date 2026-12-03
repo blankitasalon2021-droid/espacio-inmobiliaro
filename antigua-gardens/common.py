@@ -470,7 +470,7 @@ def _pose(frame):
     r = _POSE.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=small))
     return r.pose_landmarks[0] if r.pose_landmarks else None
 
-def waist_warp(frame, st, k=0.18):
+def waist_warp(frame, st, k=0.13):
     """Estrecha suavemente la cintura de la persona. st: estado por segmento para suavizar en el tiempo."""
     lm = _pose(frame); tgt = None
     if lm is not None:

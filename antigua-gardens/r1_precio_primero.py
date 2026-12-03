@@ -28,7 +28,7 @@ for i, pl in enumerate(PLACED):
         PLACED[i] = pl + (f"volume=eval=frame:volume='1-0.5*clip((t-{w0:.2f})/0.06,0,1)*clip(({w1:.2f}-t)/0.06,0,1)'",)
 # cintura más marcada en las tomas donde sale Blanca
 for sg in SEGS:
-    if sg['src'] in {'2546', '2504', '2510', '2512', '2516', '2517', '2521', '2528', '2536', '2541'}: sg['waist'] = True
+    if sg['src'] in {'2546', '2504', '2510', '2512', '2516', '2517', '2528', '2536', '2541'}: sg['waist'] = True   # 2521 no: el barandal del balcón se dobla
 card, TOTAL = add_card(SEGS, '2546', 13.0, logo='fade')
 EMO = (M['vistas'][0], M['cafe'][1])
 
