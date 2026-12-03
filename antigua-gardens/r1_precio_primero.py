@@ -14,7 +14,7 @@ BEATS = [
     dict(name='arriba', voice=('2517', 0, 2), vis=[('2517', 'sync', None, Z(1.0, 1.05))]),
     dict(name='hab', voice=('2521', 0, None), vis=[('2497', 1.0, 0.9, Z(1.0, 1.05)), ('2521', 'sync', None, Z(1.0, 1.05))]),
     dict(name='master', voice=('2528', 0, None), vis=[('2528', 'sync', 2.5, Z(1.0, 1.05)), ('2495', 10.6, None, Z(1.0, 1.06))]),
-    dict(name='balcon', voice=('2534', 0, None), vis=[('2491', 0.3, None, Z(1.0, 1.08, speed=0.55))]),   # una sola toma lenta
+    dict(name='balcon', voice=('2534', 0, None), vis=[('2535', 0.3, None, Z(1.0, 1.06, speed=0.6))]),   # una sola toma lenta (2535)
     dict(name='mejor', voice=('2536', 0, None), vis=[('2536', 'sync', None, Z(1.0, 1.05))]),
     dict(name='vistas', voice=('2539', 0, None), vis=[('2537', 0.0, None, Z(1.0, 1.1, cy=0.35))]),
     dict(name='cafe', voice=('2541', 0, None), vis=[('2541', 'sync', None, Z(1.0, 1.05))]),
