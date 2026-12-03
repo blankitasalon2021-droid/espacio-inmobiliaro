@@ -9,12 +9,16 @@ El video aprobado es `antigua-gardens/r1_precio_primero.py`, que usa el motor `a
 - Voz que suene gritada o fuerte en alguna palabra (por ejemplo "Escríbeme").
 - Texto detrás de ella que choque con objetos del fondo, como una lámpara.
 - Letra script beige sobre paredes blancas, porque no se lee.
+- **Su piel amarillenta**: usar siempre `skin_fix=True` en STYLE, que baja los rojos y amarillos de la piel.
+- **Música de fondo**: en la última versión pidió quitarla y dejar solo su voz y los efectos (`music_db=None`). Preguntar en cada video nuevo.
+- Textos gigantes que se quedan encima de una toma donde ella ya no sale: terminarlos en el corte.
 
 ## Lo que SÍ le gusta (estilo de sus videos de referencia)
 1. **Gancho hablado en los primeros 3 segundos** con un dato fuerte: precio, metros o "casa en venta".
    Formato elegido: **"Precio primero"**. Abre con su voz diciendo los m² y el precio.
 2. **Voz continua de principio a fin.** Se arma por "beats": cada frase suya trae su toma. Hay un corte cada 1–2 s y casi no hay silencios.
 3. **Ella en cámara diciendo cada frase** siempre que exista esa toma. Ejemplo: en la cocina, usar la toma donde ella aparece diciéndolo.
+   - Cuando nombra un detalle (por ejemplo "baño privado" o "ambiente cálido"), se corta justo en esa palabra a la toma de ese espacio. No poner tomas de otro espacio entre frases (por ejemplo, después de "ahora arriba" va directo a las habitaciones).
 4. **Palabras o números GIGANTES detrás de ella**, recortada con segmentación de persona. Ejemplos: SALA, ARRIBA, 4, 2.
    - Revisar que no tapen lámparas ni objetos; si chocan, mover el texto a un lado.
 5. **Palabras gigantes en Cinzel + una palabra en script** como acento. Ejemplos: "CASA *en* VENTA" y "*precio* $397,000".

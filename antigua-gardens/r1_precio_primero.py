@@ -1,19 +1,19 @@
 # Idea 1 (estilo referencias) — "Precio primero": gancho con el precio, voz continua, palabras gigantes detrás de Blanca.
 import sys, common
 from common import *
-common.STYLE.update(grade='airy', voice='elegant', vivid=True)
+common.STYLE.update(grade='airy', voice='elegant', vivid=True, skin_fix=True)
 
 Z = lambda a, b, **k: dict(zoom=(a, b), **k)
 BEATS = [
     dict(name='m2', voice=('2546', 0, 8), vis=[('2546', 0.15, None, Z(1.0, 1.3, cy=0.42, ease=True))]),
     dict(name='precio', voice=('2546', 8, 12), vis=[('2486', 0.2, None, Z(1.0, 1.08))]),
     dict(name='pasa', voice=('2504', 0, 4), vis=[('2504', 'sync', None, Z(1.0, 1.06))]),
-    dict(name='sala', voice=('2510', 0, None), vis=[('2504', 6.3, 1.0, Z(1.0, 1.05)), ('2510', 'sync', None, Z(1.0, 1.05))]),
+    dict(name='sala', voice=('2510', 0, None), vis=[('2510', 'sync', 1.6, Z(1.0, 1.05)), ('2499b', 0.2, None, Z(1.0, 1.06))]),   # ella: 'sala y comedor' / toma nueva: 'cálido y acogedor'
     dict(name='cocina', voice=('2512', 0, None), vis=[('2512', 'sync', None, Z(1.0, 1.08))]),
-    dict(name='familiar', voice=('2516', 0, None), vis=[('2516', 'sync', 2.5, Z(1.0, 1.05)), ('2518', 0.6, None, Z(1.0, 1.06))]),
+    dict(name='familiar', voice=('2516', 0, None), vis=[('2497b', 0.0, 2.6, Z(1.0, 1.05)), ('2518', 0.6, None, Z(1.0, 1.06))]),   # toma nueva de sala familiar + baño de visitas
     dict(name='arriba', voice=('2517', 0, 2), vis=[('2517', 'sync', None, Z(1.0, 1.05))]),
-    dict(name='hab', voice=('2521', 0, None), vis=[('2497', 1.0, 0.9, Z(1.0, 1.05)), ('2521', 'sync', None, Z(1.0, 1.05))]),
-    dict(name='master', voice=('2528', 0, None), vis=[('2528', 'sync', 2.5, Z(1.0, 1.05)), ('2495', 10.6, None, Z(1.0, 1.06))]),
+    dict(name='hab', voice=('2521', 0, None), vis=[('2521', 'sync', 2.76, Z(1.0, 1.05)), ('2495', 10.6, None, Z(1.0, 1.06))]),   # baño en 'baño privado'
+    dict(name='master', voice=('2528', 0, None), vis=[('2528', 'sync', None, Z(1.0, 1.05))]),   # ella hasta 'walk-in closet'
     dict(name='balcon', voice=('2534', 0, None), vis=[('2535', 0.3, None, Z(1.0, 1.06, speed=0.6))]),   # una sola toma lenta (2535)
     dict(name='mejor', voice=('2536', 0, None), vis=[('2536', 'sync', None, Z(1.0, 1.05))]),
     dict(name='vistas', voice=('2539', 0, None), vis=[('2537', 0.0, None, Z(1.0, 1.1, cy=0.35))]),
@@ -55,11 +55,11 @@ LAYERS.append(Layer(giant('$397,000', 440, 190, 500), T(word_time('2546', 9)) - 
 LAYERS.append(Layer(giant('+ impuestos', 660, 46, 600, tr=8), T(word_time('2546', 11)), t1 + 0.1, fin=0.3, fout=0.2, anim='fade'))
 # Palabras / números gigantes detrás de Blanca
 t0, t1, T = M['sala']
-LAYERS.append(behind(Layer(giant('SALA', 540, 300, 400, tr=10), T(0.08) - 0.05, t1, fin=0.4, fout=0.25, anim='zoom', sfx=('swish', 0.4))))
+LAYERS.append(behind(Layer(giant('SALA', 540, 300, 400, tr=10), T(0.08) - 0.05, t0 + 1.6, fin=0.4, fout=0.25, anim='zoom', sfx=('swish', 0.4))))
 t0, t1, T = M['arriba']
 LAYERS.append(behind(Layer(giant('ARRIBA', 380, 210, 400, tr=6), t0, t1, fin=0.3, fout=0.2, anim='zoom', sfx=('swish', 0.4))))
 t0, t1, T = M['hab']
-LAYERS.append(behind(Layer(giant('4', 150, 900, 400), T(word_time('2521', 0)) - 0.05, t1, fin=0.35, fout=0.25, anim='zoom', sfx=('swish', 0.4))))
+LAYERS.append(behind(Layer(giant('4', 150, 900, 400), T(word_time('2521', 0)) - 0.05, T(word_time('2521', 5)) - 0.06, fin=0.35, fout=0.25, anim='zoom', sfx=('swish', 0.4))))
 t0, t1, T = M['master']
 LAYERS.append(behind(Layer(giant('2', 150, 900, 400, cx=300), T(word_time('2528', 2)) - 0.05, t0 + 2.5, fin=0.35, fout=0.2, anim='zoom', sfx=('swish', 0.4))))
 t0, t1, T = M['vistas']
@@ -75,4 +75,4 @@ SECT = [0, M['pasa'][0], M['arriba'][0], M['vistas'][0], M['cierre'][0]]
 
 if __name__ == '__main__':
     pv = [float(v) for v in sys.argv[1:]] if len(sys.argv) > 1 else None
-    finish('r1_precio_primero', SEGS, LAYERS, PLACED, EVENTS, TOTAL, SECT, bpm=92, drums=True, music_db=-8, preview=pv)
+    finish('r1_precio_primero', SEGS, LAYERS, PLACED, EVENTS, TOTAL, SECT, bpm=92, drums=True, music_db=None, preview=pv)   # sin música

@@ -433,8 +433,13 @@ def grade_airy(src):
         curve = "0/0 0.18/0.16 0.5/0.54 0.82/0.88 1/0.99" if not night else "0/0 0.25/0.22 0.6/0.63 1/1"
         vib = (",vibrance=intensity=0.35:rbal=0.9:gbal=1.1:bbal=1.25" if sky or night else
                ",vibrance=intensity=0.18:rbal=0.6:gbal=1.0:bbal=1.3")
+    skin = ''
+    if STYLE.get('skin_fix'):
+        # piel menos amarillenta (y blancos más limpios): baja saturación/amarillo en rojos y amarillos
+        skin = (",huesaturation=saturation=-0.34:colors=r+y:strength=2.5,"
+                "selectivecolor=yellows='0 0.02 -0.25 0':reds='0 0.03 -0.14 0'")
     f = (f"colorchannelmixer=rr={rr}:bb={bb},eq=gamma={g:.3f}:saturation={sat}:contrast={con}{vib},"
-         f"curves=master='{curve}',unsharp=5:5:0.35:5:5:0")
+         f"curves=master='{curve}'{skin},unsharp=5:5:0.35:5:5:0")
     _GR[src] = f; return f
 
 # ---------------------------------------------------------------- texto detrás de la persona
@@ -755,7 +760,10 @@ def finish(tag, SEGS, LAYERS, PLACED, EVENTS, total, sect, bpm=70, drums=False, 
     voice = voice_bus(PLACED, total, tag)
     sfx = sfx_bus(EVENTS, total)
     mus = f'{ROOT}/aud/{tag}_music.wav'
-    run(['python3', f'{ROOT}/music.py', str(total), mus, ','.join(f'{x:.2f}' for x in sect), str(bpm)] + (['drums'] if drums else []))
+    if music_db is None:      # sin música de fondo: solo voz + efectos
+        savewav(mus, np.zeros_like(sfx)); music_db = 0
+    else:
+        run(['python3', f'{ROOT}/music.py', str(total), mus, ','.join(f'{x:.2f}' for x in sect), str(bpm)] + (['drums'] if drums else []))
     master = mix(tag, voice, sfx, mus, total, music_db)
     os.makedirs(f'{ROOT}/out', exist_ok=True)
     render_video(SEGS, LAYERS, f'{ROOT}/out/{tag}.mp4', total, master)
