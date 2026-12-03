@@ -1,0 +1,7 @@
+aud/
+chk/
+norm/
+out/
+strips/
+__pycache__/
+log_*.txt
