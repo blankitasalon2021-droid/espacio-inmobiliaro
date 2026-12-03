@@ -4,3 +4,7 @@ antigua-gardens/raw/
 antigua-gardens/st/
 antigua-gardens/seg/
 antigua-gardens/aud/
+antigua-gardens/out/
+antigua-gardens/scripts/raw
+antigua-gardens/scripts/seg
+__pycache__/
