@@ -11,6 +11,7 @@ El video aprobado es `antigua-gardens/r1_precio_primero.py`, que usa el motor `a
 - Letra script beige sobre paredes blancas, porque no se lee.
 - **Su piel amarillenta**: usar siempre `skin_fix=True` en STYLE, que baja los rojos y amarillos de la piel.
 - **Música de fondo**: en la última versión pidió quitarla y dejar solo su voz y los efectos (`music_db=None`). Preguntar en cada video nuevo.
+- **Cintura más marcada** en las tomas donde ella sale: marcar `sg['waist']=True` en esos segmentos. Usa `waist_warp` (MediaPipe Pose `models/pose_full.task`, fuerza k=0.18, sutil; no dobla puertas ni marcos).
 - Textos gigantes que se quedan encima de una toma donde ella ya no sale: terminarlos en el corte.
 
 ## Lo que SÍ le gusta (estilo de sus videos de referencia)

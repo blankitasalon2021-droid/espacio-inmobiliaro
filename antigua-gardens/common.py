@@ -457,6 +457,52 @@ def person_mask(frame):
     m = np.clip((m - 0.35) / 0.3, 0, 1).astype(np.float32)
     return cv2.GaussianBlur(m, (5, 5), 0)[..., None]
 
+# ---------------------------------------------------------------- cintura más marcada (ajuste sutil)
+_POSE = None
+def _pose(frame):
+    global _POSE
+    import mediapipe as mp
+    from mediapipe.tasks.python import vision, BaseOptions
+    if _POSE is None:
+        _POSE = vision.PoseLandmarker.create_from_options(vision.PoseLandmarkerOptions(
+            base_options=BaseOptions(model_asset_path=f'{ROOT}/models/pose_full.task'), num_poses=1))
+    small = np.ascontiguousarray(cv2.resize(frame, (W // 2, H // 2)))
+    r = _POSE.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=small))
+    return r.pose_landmarks[0] if r.pose_landmarks else None
+
+def waist_warp(frame, st, k=0.18):
+    """Estrecha suavemente la cintura de la persona. st: estado por segmento para suavizar en el tiempo."""
+    lm = _pose(frame); tgt = None
+    if lm is not None:
+        sh = [lm[11], lm[12]]; hp = [lm[23], lm[24]]
+        if min(p.visibility for p in sh + hp) > 0.5 and all(0 < p.y < 1 and 0 < p.x < 1 for p in hp):
+            sy = (sh[0].y + sh[1].y) / 2 * H; hy = (hp[0].y + hp[1].y) / 2 * H
+            hd = abs(hp[0].x - hp[1].x) * W
+            if hy - sy > 120:
+                wy = sy + WAIST_POS * (hy - sy)
+                cx = (sh[0].x + sh[1].x + hp[0].x + hp[1].x) / 4 * W
+                tgt = np.array([cx, wy, max(hd * 0.95, 40), (hy - sy) * 0.30, 1.0])
+    prev = st.get('v')
+    if tgt is None:
+        if prev is None: return frame
+        tgt = prev.copy(); tgt[4] = 0.0
+    v = tgt if prev is None else prev * 0.75 + tgt * 0.25
+    st['v'] = v
+    cx, wy, hw, sig, on = v
+    if on < 0.05: return frame
+    R = hw * 2.4; amt = k * hw * on
+    y0, y1 = int(max(0, wy - 3 * sig)), int(min(H, wy + 3 * sig))
+    if y1 <= y0: return frame
+    xs = np.arange(W, dtype=np.float32); r = np.abs(xs - cx)
+    prof = np.where(r < hw, r / hw, np.clip((R - r) / (R - hw), 0, 1)) * np.sign(xs - cx)
+    ys = np.arange(y0, y1, dtype=np.float32); g = np.exp(-((ys - wy) / sig) ** 2)
+    mapx = (xs[None, :] + amt * g[:, None] * prof[None, :]).astype(np.float32)
+    mapy = np.repeat(ys[:, None], W, 1).astype(np.float32)
+    out = frame.copy()
+    out[y0:y1] = cv2.remap(frame, mapx, mapy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    return out
+WAIST_POS = 0.62
+
 def draw_layers(frame, LAYERS, t):
     behind = [ly for ly in LAYERS if getattr(ly, 'behind', False) and ly.t0 <= t < ly.t1]
     orig = frame.copy() if behind else None
@@ -495,7 +541,9 @@ def render_video(SEGS, LAYERS, out, total, audio):
         for s in act:
             if s['id'] not in readers: readers[s['id']] = Reader(s)
             lt = t - s['start']
-            imgs.append((s, move(readers[s['id']].get(int(lt * FPS + 1e-6)), s, lt)))
+            fr = move(readers[s['id']].get(int(lt * FPS + 1e-6)), s, lt)
+            if s.get('waist'): fr = waist_warp(fr, s.setdefault('_wst', {}))
+            imgs.append((s, fr))
         for s in SEGS:
             if s['id'] in readers and s['end'] <= t: readers.pop(s['id']).close()
         if len(imgs) == 1: frame = imgs[0][1].copy()
@@ -773,7 +821,11 @@ def render_still(SEGS, LAYERS, t, path):
     act = [s for s in SEGS if s['start'] <= t + 1e-6 < s['end']]
     imgs = []
     for s in act:
-        r = Reader(s); lt = t - s['start']; imgs.append((s, move(r.get(int(lt * FPS)), s, lt))); r.close()
+        r = Reader(s); lt = t - s['start']; fr = move(r.get(int(lt * FPS)), s, lt); r.close()
+        if s.get('waist'):
+            for _ in range(6): fr2 = waist_warp(fr, s.setdefault('_wst', {}))   # estabiliza el suavizado
+            fr = fr2
+        imgs.append((s, fr))
     if len(imgs) == 1: frame = imgs[0][1].copy()
     else:
         (sa, A), (sb, B) = imgs[-2], imgs[-1]; kind, d = sb['tin']
