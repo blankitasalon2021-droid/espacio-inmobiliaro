@@ -5,3 +5,4 @@ out/
 strips/
 __pycache__/
 log_*.txt
+models/

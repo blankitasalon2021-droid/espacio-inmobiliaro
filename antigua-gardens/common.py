@@ -130,9 +130,11 @@ def line_range(clip, i0=0, i1=None):
 def norm_word(w): return re.sub(r'[^\wáéíóúñü$²]', '', w.lower())
 
 # ---------------------------------------------------------------- gradación de color
+STYLE = {'grade': 'classic', 'voice': 'classic'}
 _GR = {}
 def grade(src):
     if src in _GR: return _GR[src]
+    if STYLE['grade'] == 'airy': return grade_airy(src)
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{ROOT}/norm/IMG_{src}.mov', '-vf', 'fps=2,scale=108:192',
                           '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout
     a = np.frombuffer(raw, np.uint8).reshape(-1, 3).astype(float)
@@ -403,6 +405,65 @@ def end_card(t0, logo_mode, cta='AGENDA TU VISITA'):
     layers.append(Layer(social_img(y + 400), tl + 1.2, 1e9, fin=0.5, fout=0, rise=16, sfx=('pop', 0.4)))
     return layers, tl + 1.2
 
+def grade_airy(src):
+    """Look claro y luminoso (como las referencias): blancos limpios, sombras abiertas, cálido suave."""
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{ROOT}/norm/IMG_{src}.mov', '-vf', 'fps=2,scale=108:192',
+                          '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout
+    a = np.frombuffer(raw, np.uint8).reshape(-1, 3).astype(float)
+    med = np.median(a.mean(1)); m = a.mean(0)
+    night = src == '2609'
+    sky = m[2] > m[0] * 1.08            # exteriores con cielo
+    tgt = 125 if night else (158 if sky else 172)
+    g = math.log(max(med, 5) / 255) / math.log(tgt / 255); g = 1 + (g - 1) * 0.8
+    g = min(max(g, 0.9), 1.45)
+    # balance: neutraliza dominantes amarillas/grises hacia un blanco cálido limpio
+    rb = m[0] / max(m[2], 1)
+    rr, bb = 1.0, 1.0
+    if not night and not sky:
+        if rb > 1.12: rr, bb = 0.985, 1.03      # demasiado amarillo
+        elif rb < 1.02: rr, bb = 1.025, 0.98    # frío/gris -> cálido
+    sat = 1.0 if night else (1.12 if sky else 1.06)
+    curve = "0/0.02 0.2/0.22 0.5/0.55 0.8/0.86 1/0.99" if not night else "0/0 0.25/0.23 0.6/0.62 1/1"
+    f = (f"colorchannelmixer=rr={rr}:bb={bb},eq=gamma={g:.3f}:saturation={sat}:contrast=1.03,"
+         f"curves=master='{curve}',unsharp=5:5:0.35:5:5:0")
+    _GR[src] = f; return f
+
+# ---------------------------------------------------------------- texto detrás de la persona
+_SEG = None
+def person_mask(frame):
+    global _SEG
+    import mediapipe as mp
+    from mediapipe.tasks.python import vision, BaseOptions
+    if _SEG is None:
+        _SEG = vision.ImageSegmenter.create_from_options(vision.ImageSegmenterOptions(
+            base_options=BaseOptions(model_asset_path=f'{ROOT}/models/selfie_multiclass.tflite'), output_confidence_masks=True))
+    r = _SEG.segment(mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(frame)))
+    m = 1 - np.squeeze(r.confidence_masks[0].numpy_view())
+    if m.shape != (H, W): m = cv2.resize(m, (W, H))
+    m = np.clip((m - 0.35) / 0.3, 0, 1).astype(np.float32)
+    return cv2.GaussianBlur(m, (5, 5), 0)[..., None]
+
+def draw_layers(frame, LAYERS, t):
+    behind = [ly for ly in LAYERS if getattr(ly, 'behind', False) and ly.t0 <= t < ly.t1]
+    orig = frame.copy() if behind else None
+    for ly in LAYERS:
+        if not getattr(ly, 'behind', False): continue
+        r = ly.render(t)
+        if r is not None: blit(frame, *r)
+    if behind:
+        m = person_mask(orig)
+        frame[:] = (frame * (1 - m) + orig * m + 0.5).astype(np.uint8)
+    for ly in LAYERS:
+        if getattr(ly, 'behind', False): continue
+        r = ly.render(t)
+        if r is None: continue
+        if isinstance(r[0], str):
+            for spr, x, y in r[1]: blit(frame, spr[..., :3], spr[..., 3:4] / 255.0, x, y)
+        else: blit(frame, *r)
+    return frame
+
+def behind(layer): layer.behind = True; return layer
+
 # ---------------------------------------------------------------- render de video
 def render_video(SEGS, LAYERS, out, total, audio):
     NF = int(round(total * FPS))
@@ -427,12 +488,7 @@ def render_video(SEGS, LAYERS, out, total, audio):
         else:
             (sa, A), (sb, B) = imgs[-2], imgs[-1]
             kind, d = sb['tin']; frame = transition(kind, A, B, (t - sb['start']) / d).copy()
-        for ly in LAYERS:
-            r = ly.render(t)
-            if r is None: continue
-            if isinstance(r[0], str):
-                for spr, x, y in r[1]: blit(frame, spr[..., :3], spr[..., 3:4] / 255.0, x, y)
-            else: blit(frame, *r)
+        frame = draw_layers(frame, LAYERS, t)
         if t > total - 0.5: frame = (frame * ((total - t) / 0.5)).astype(np.uint8)
         p.stdin.write(frame.tobytes())
         if n % 300 == 0: print('frame', n, '/', NF, flush=True)
@@ -456,6 +512,12 @@ VCHAIN = ("highpass=f=90,lowpass=f=13500,afftdn=nr=14:nf=-40:tn=1,"
           "equalizer=f=250:t=q:w=1.1:g=-2.5,equalizer=f=3000:t=q:w=1.3:g=2.5,"
           "acompressor=threshold=-24dB:ratio=3:attack=8:release=160:makeup=4dB,loudnorm=I=-16:TP=-2:LRA=7")
 
+VCHAIN_ELEGANT = ("highpass=f=85,lowpass=f=15000,afftdn=nr=16:nf=-42:tn=1,"
+          "equalizer=f=180:t=q:w=1.0:g=1.5,equalizer=f=320:t=q:w=1.2:g=-3.5,equalizer=f=2800:t=q:w=1.4:g=1.8,"
+          "equalizer=f=11000:t=h:w=0.7:g=2.0,deesser=i=0.45:m=0.5:f=0.5,"
+          "acompressor=threshold=-26dB:ratio=2.6:attack=12:release=200:makeup=4dB,"
+          "aecho=0.9:0.5:28|52:0.07|0.045,loudnorm=I=-16:TP=-2:LRA=6")
+
 def voice_bus(PLACED, total, tag):
     """PLACED: [(clip, a, b, t_timeline)]"""
     N = int(total * SR) + SR; bus = np.zeros((2, N), np.float32)
@@ -463,7 +525,7 @@ def voice_bus(PLACED, total, tag):
     for i, (clip, a, b, t) in enumerate(PLACED):
         o = f'{ROOT}/aud/{tag}_v{i}.wav'
         run(['ffmpeg', '-v', 'error', '-y', '-ss', str(a), '-t', f'{b - a:.3f}', '-i', f'{ROOT}/norm/IMG_{clip}.mov',
-             '-af', VCHAIN + f",afade=t=in:d=0.06,afade=t=out:st={b - a - 0.18:.3f}:d=0.18,aresample={SR}",
+             '-af', (VCHAIN_ELEGANT if STYLE['voice'] == 'elegant' else VCHAIN) + f",afade=t=in:d=0.06,afade=t=out:st={b - a - 0.18:.3f}:d=0.18,aresample={SR}",
              '-ac', '2', '-ar', str(SR), o])
         x = load(o); i0 = int(t * SR); j = min(N, i0 + x.shape[1]); bus[:, i0:j] += x[:, :j - i0]
     return bus[:, :int(total * SR)]
@@ -557,7 +619,8 @@ def mix(tag, voice, sfx, music_wav, total, music_db=-4):
     return out
 
 # ---------------------------------------------------------------- subtítulos
-def captions(clip, t_of_src, style, keywords=(), i0=0, i1=None, maxw=860, y=1300, chunk_max=4):
+def captions(clip, t_of_src, style, keywords=(), i0=0, i1=None, maxw=860, y=None, chunk_max=4):
+    if y is None: y = 1180 if style == 'one' else 1300
     """Subtítulos palabra por palabra sincronizados con la voz. t_of_src(s) -> tiempo en la línea de tiempo."""
     ws = words(clip)[i0:i1]
     # agrupar en frases cortas
@@ -568,6 +631,7 @@ def captions(clip, t_of_src, style, keywords=(), i0=0, i1=None, maxw=860, y=1300
             chunks.append([])
     chunks = [c for c in chunks if c]
     layers = []
+    if style == 'one': return captions_one(clip, t_of_src, keywords, i0, i1, y)
     if style == 'elegant': f = cinzel(60, 700); fk = cinzel(60, 800); sp = 20
     elif style == 'bold': f = cinzel(68, 900); fk = f; sp = 20
     else: f = cinzel(58, 650); fk = cinzel(58, 750); sp = 18
@@ -604,6 +668,23 @@ def captions(clip, t_of_src, style, keywords=(), i0=0, i1=None, maxw=860, y=1300
                                         anim='rise' if style == 'elegant' else 'pop'))
                 x += widths[i] + sp
             yy += 84
+    return layers
+
+def captions_one(clip, t_of_src, keywords=(), i0=0, i1=None, y=1180):
+    """Una sola palabra a la vez, delgada y blanca, a media altura (estilo de las referencias)."""
+    ws = words(clip)[i0:i1]; layers = []
+    f = cinzel(54, 500); fk = script(84)
+    for i, (w, s0, s1) in enumerate(ws):
+        t0 = t_of_src(s0) - 0.03
+        t1 = (t_of_src(ws[i + 1][1]) - 0.03) if i + 1 < len(ws) else t_of_src(s1) + 0.35
+        t1 = min(t1, t_of_src(s1) + 0.6)
+        txt = re.sub(r'[,.]$', '', w)
+        L = canvas(); d = ImageDraw.Draw(L)
+        if norm_word(w) in keywords:
+            dtext(d, W / 2, y - 22, txt.lower(), fk, WHITE)
+        else:
+            dtext(d, W / 2, y, txt.lower(), f, WHITE)
+        layers.append(Layer(shadowed(shadowed(L, 3, 200, 1), 10, 160, 2), t0, t1, fin=0.08, fout=0.06, anim='fade'))
     return layers
 
 def word_time(clip, idx): return words(clip)[idx][1]
@@ -677,10 +758,54 @@ def render_still(SEGS, LAYERS, t, path):
     else:
         (sa, A), (sb, B) = imgs[-2], imgs[-1]; kind, d = sb['tin']
         frame = transition(kind, A, B, (t - sb['start']) / d).copy()
-    for ly in LAYERS:
-        r = ly.render(t)
-        if r is None: continue
-        if isinstance(r[0], str):
-            for spr, x, y in r[1]: blit(frame, spr[..., :3], spr[..., 3:4] / 255.0, x, y)
-        else: blit(frame, *r)
+    frame = draw_layers(frame, LAYERS, t)
     Image.fromarray(frame).resize((540, 960)).save(path, quality=88)
+
+# ---------------------------------------------------------------- montaje por frases (voz continua)
+def tight_range(clip, i0=0, i1=None):
+    ws = words(clip)[i0:i1]
+    return max(0.0, ws[0][1] - 0.1), ws[-1][2] + 0.25
+
+def build_beats(BEATS, gap=0.08):
+    """BEATS: lista de dict(voice=(clip,i0,i1) | None, dur=solo si no hay voz, vis=[(src, ss|'sync', dur|None, extra)], name=)
+    Devuelve SEGS, PLACED, marcas {name: (t0, t1, t_of_src)}."""
+    SEGS = []; PLACED = []; marks = {}; t = 0.0; k = 0
+    for bi, bt in enumerate(BEATS):
+        if bt.get('voice'):
+            clip, i0, i1 = bt['voice']; a, b = tight_range(clip, i0, i1); dur = b - a
+            PLACED.append((clip, a, b, t)); tos = (lambda s, t=t, a=a: t + s - a)
+        else:
+            a = 0; dur = bt['dur']; tos = None
+        total = dur + (gap if bi + 1 < len(BEATS) else 0) + bt.get('extra', 0)
+        marks[bt.get('name', f'b{bi}')] = (t, t + total, tos)
+        tt = t; vis = bt['vis']
+        for vi, v in enumerate(vis):
+            src, ss, d = v[0], v[1], v[2]; ex = dict(v[3]) if len(v) > 3 else {}
+            if d is None or vi == len(vis) - 1: d = t + total - tt
+            if ss == 'sync': ss = a + (tt - t)
+            s = dict(id=f's{k}', src=src, ss=ss, dur=d, start=tt, end=tt + d, **ex); k += 1
+            if 'tin' not in s: s['tin'] = ('cut', 0)
+            SEGS.append(s); tt += d
+        t += total
+    return SEGS, PLACED, marks, t
+
+def add_card(SEGS, src, ss, dur=6.5, fade=0.5, logo='fade'):
+    last = SEGS[-1]
+    s = dict(id='card', src=src, ss=ss, dur=dur, freeze=True, blur=26, zoom=(1.04, 1.0), tin=('fade', fade))
+    s['start'] = last['end'] - fade; s['end'] = s['start'] + dur; SEGS.append(s)
+    layers, _ = end_card(s['start'] + 0.5, logo)
+    return layers, s['end']
+
+def giant(text, y, size=230, weight=400, fill=WHITE, tr=0, font=None, shadow=(16, 120, 4)):
+    L = canvas(); d = ImageDraw.Draw(L); f = font or cinzel(size, weight)
+    dtext(d, W / 2, y, text, f, fill, tr=tr)
+    return shadowed(L, *shadow)
+
+def captions_for(PLACED, style, keywords=(), **kw):
+    """Subtítulos de cada frase colocada, usando solo las palabras dentro de su rango."""
+    out = []
+    for c, a, b, t in PLACED:
+        ws = words(c); idx = [i for i, w in enumerate(ws) if a - 0.01 <= w[1] < b]
+        if not idx: continue
+        out += captions(c, lambda s, t=t, a=a: t + s - a, style, keywords, i0=idx[0], i1=idx[-1] + 1, **kw)
+    return out
