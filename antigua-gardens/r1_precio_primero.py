@@ -9,18 +9,23 @@ BEATS = [
     dict(name='precio', voice=('2546', 8, 12), vis=[('2486', 0.2, None, Z(1.0, 1.08))]),
     dict(name='pasa', voice=('2504', 0, 4), vis=[('2504', 'sync', None, Z(1.0, 1.06))]),
     dict(name='sala', voice=('2510', 0, None), vis=[('2504', 6.3, 1.0, Z(1.0, 1.05)), ('2510', 'sync', None, Z(1.0, 1.05))]),
-    dict(name='cocina', voice=('2512', 0, None), vis=[('2499', 0.4, 1.6, Z(1.0, 1.07)), ('2499', 4.7, None, Z(1.04, 1.0))]),
+    dict(name='cocina', voice=('2512', 0, None), vis=[('2512', 'sync', None, Z(1.0, 1.08))]),
     dict(name='familiar', voice=('2516', 0, None), vis=[('2516', 'sync', 2.5, Z(1.0, 1.05)), ('2518', 0.6, None, Z(1.0, 1.06))]),
     dict(name='arriba', voice=('2517', 0, 2), vis=[('2517', 'sync', None, Z(1.0, 1.05))]),
     dict(name='hab', voice=('2521', 0, None), vis=[('2497', 1.0, 0.9, Z(1.0, 1.05)), ('2521', 'sync', None, Z(1.0, 1.05))]),
     dict(name='master', voice=('2528', 0, None), vis=[('2528', 'sync', 2.5, Z(1.0, 1.05)), ('2495', 10.6, None, Z(1.0, 1.06))]),
-    dict(name='balcon', voice=('2534', 0, None), vis=[('2491', 0.5, 2.0, Z(1.0, 1.06)), ('2535', 0.4, None, Z(1.0, 1.06))]),
+    dict(name='balcon', voice=('2534', 0, None), vis=[('2491', 0.3, None, Z(1.0, 1.08, speed=0.55))]),   # una sola toma lenta
     dict(name='mejor', voice=('2536', 0, None), vis=[('2536', 'sync', None, Z(1.0, 1.05))]),
     dict(name='vistas', voice=('2539', 0, None), vis=[('2537', 0.0, None, Z(1.0, 1.1, cy=0.35))]),
     dict(name='cafe', voice=('2541', 0, None), vis=[('2541', 'sync', None, Z(1.0, 1.05))]),
     dict(name='cierre', voice=('2546', 12, 24), vis=[('2546', 'sync', None, Z(1.0, 1.35, cy=0.42, ease=True))]),
 ]
 SEGS, PLACED, M, _ = build_beats(BEATS)
+# "Escríbeme" más suave (-6 dB solo en esa palabra)
+for i, pl in enumerate(PLACED):
+    if pl[0] == '2546' and pl[1] > 8:
+        w0 = word_time('2546', 12) - pl[1] - 0.05; w1 = words('2546')[12][2] - pl[1] + 0.05
+        PLACED[i] = pl + (f"volume=eval=frame:volume='1-0.5*clip((t-{w0:.2f})/0.06,0,1)*clip(({w1:.2f}-t)/0.06,0,1)'",)
 card, TOTAL = add_card(SEGS, '2546', 13.0, logo='fade')
 EMO = (M['vistas'][0], M['cafe'][1])
 
@@ -34,7 +39,14 @@ LAYERS.append(Layer(giant('CASA', 250, 240, 400, tr=6), t0, t0 + 2.6, fin=0.35, 
 LAYERS.append(Layer(giant('en', 420, font=script(260), fill=VINO, shadow=(12, 120, 3)), t0 + 0.25, t0 + 2.6, fin=0.35, fout=0.25, anim='slide', dx=-90))
 LAYERS.append(Layer(giant('VENTA', 610, 240, 400, tr=6), t0 + 0.45, t0 + 2.6, fin=0.35, fout=0.25, anim='zoom', sfx=('swish', 0.4)))
 w275 = T(word_time('2546', 4))
-LAYERS.append(Layer(giant('275 m²', 330, 220, 400), w275 - 0.05, t1, fin=0.3, fout=0.2, anim='zoom', sfx=('swish', 0.4)))
+# contador que sube hasta 275
+def count275(t, t0=w275 - 0.05, t1=t1):
+    u = ease_out((t - t0) / 1.1); n = int(round(100 + 175 * u))
+    img = giant(f'{n} m²', 330, 220, 400)
+    rgb, a, x, y = to_layer_arrays(img)
+    k = min(1.0, (t - t0) / 0.2, (t1 - t) / 0.2)
+    return rgb, a * max(0.0, k), x, y
+LAYERS.append(Dyn(count275, w275 - 0.05, t1, sfx=('swish', 0.4)))
 LAYERS.append(Layer(giant('de construcción', 580, font=script(120), fill=WHITE, shadow=(12, 230, 3)), w275 + 0.4, t1, fin=0.35, fout=0.2, anim='fade'))
 # Precio
 t0, t1, T = M['precio']
@@ -49,7 +61,7 @@ LAYERS.append(behind(Layer(giant('ARRIBA', 380, 210, 400, tr=6), t0, t1, fin=0.3
 t0, t1, T = M['hab']
 LAYERS.append(behind(Layer(giant('4', 150, 900, 400), T(word_time('2521', 0)) - 0.05, t1, fin=0.35, fout=0.25, anim='zoom', sfx=('swish', 0.4))))
 t0, t1, T = M['master']
-LAYERS.append(behind(Layer(giant('2', 150, 900, 400), T(word_time('2528', 2)) - 0.05, t0 + 2.5, fin=0.35, fout=0.2, anim='zoom', sfx=('swish', 0.4))))
+LAYERS.append(behind(Layer(giant('2', 150, 900, 400, cx=300), T(word_time('2528', 2)) - 0.05, t0 + 2.5, fin=0.35, fout=0.2, anim='zoom', sfx=('swish', 0.4))))
 t0, t1, T = M['vistas']
 LAYERS.append(Layer(giant('360°', 330, 230, 400), t0 + 0.3, t1, fin=0.8, fout=0.3, anim='fade'))
 # Firma

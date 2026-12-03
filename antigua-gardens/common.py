@@ -521,20 +521,23 @@ VCHAIN = ("highpass=f=90,lowpass=f=13500,afftdn=nr=14:nf=-40:tn=1,"
           "equalizer=f=250:t=q:w=1.1:g=-2.5,equalizer=f=3000:t=q:w=1.3:g=2.5,"
           "acompressor=threshold=-24dB:ratio=3:attack=8:release=160:makeup=4dB,loudnorm=I=-16:TP=-2:LRA=7")
 
-VCHAIN_ELEGANT = ("highpass=f=85,lowpass=f=15000,afftdn=nr=16:nf=-42:tn=1,"
-          "equalizer=f=180:t=q:w=1.0:g=1.5,equalizer=f=320:t=q:w=1.2:g=-3.5,equalizer=f=2800:t=q:w=1.4:g=1.8,"
-          "equalizer=f=11000:t=h:w=0.7:g=2.0,deesser=i=0.45:m=0.5:f=0.5,"
-          "acompressor=threshold=-26dB:ratio=2.6:attack=12:release=200:makeup=4dB,"
-          "aecho=0.9:0.5:28|52:0.07|0.045,loudnorm=I=-16:TP=-2:LRA=6")
+VCHAIN_ELEGANT = ("highpass=f=85,lowpass=f=12500,afftdn=nr=16:nf=-42:tn=1,"
+          "equalizer=f=170:t=q:w=1.0:g=1.5,equalizer=f=320:t=q:w=1.2:g=-3.0,"
+          "equalizer=f=3400:t=q:w=1.2:g=-2.0,equalizer=f=6500:t=q:w=1.5:g=-1.5,equalizer=f=10500:t=h:w=0.7:g=0.8,"
+          "deesser=i=0.7:m=0.6:f=0.45,"
+          "acompressor=threshold=-30dB:ratio=3.2:attack=6:release=220:knee=6:makeup=5dB,"
+          "alimiter=limit=0.7:attack=3:release=80,"
+          "aecho=0.9:0.5:28|52:0.07|0.045,loudnorm=I=-16:TP=-2.5:LRA=5")
 
 def voice_bus(PLACED, total, tag):
     """PLACED: [(clip, a, b, t_timeline)]"""
     N = int(total * SR) + SR; bus = np.zeros((2, N), np.float32)
     os.makedirs(f'{ROOT}/aud', exist_ok=True)
-    for i, (clip, a, b, t) in enumerate(PLACED):
+    for i, pl in enumerate(PLACED):
+        clip, a, b, t = pl[:4]; pre = (pl[4] + ',') if len(pl) > 4 else ''
         o = f'{ROOT}/aud/{tag}_v{i}.wav'
         run(['ffmpeg', '-v', 'error', '-y', '-ss', str(a), '-t', f'{b - a:.3f}', '-i', f'{ROOT}/norm/IMG_{clip}.mov',
-             '-af', (VCHAIN_ELEGANT if STYLE['voice'] == 'elegant' else VCHAIN) + f",afade=t=in:d=0.06,afade=t=out:st={b - a - 0.18:.3f}:d=0.18,aresample={SR}",
+             '-af', pre + (VCHAIN_ELEGANT if STYLE['voice'] == 'elegant' else VCHAIN) + f",afade=t=in:d=0.06,afade=t=out:st={b - a - 0.18:.3f}:d=0.18,aresample={SR}",
              '-ac', '2', '-ar', str(SR), o])
         x = load(o); i0 = int(t * SR); j = min(N, i0 + x.shape[1]); bus[:, i0:j] += x[:, :j - i0]
     return bus[:, :int(total * SR)]
@@ -805,15 +808,16 @@ def add_card(SEGS, src, ss, dur=6.5, fade=0.5, logo='fade'):
     layers, _ = end_card(s['start'] + 0.5, logo)
     return layers, s['end']
 
-def giant(text, y, size=230, weight=400, fill=WHITE, tr=0, font=None, shadow=(16, 120, 4)):
+def giant(text, y, size=230, weight=400, fill=WHITE, tr=0, font=None, shadow=(16, 120, 4), cx=W / 2):
     L = canvas(); d = ImageDraw.Draw(L); f = font or cinzel(size, weight)
-    dtext(d, W / 2, y, text, f, fill, tr=tr)
+    dtext(d, cx, y, text, f, fill, tr=tr)
     return shadowed(L, *shadow)
 
 def captions_for(PLACED, style, keywords=(), **kw):
     """Subtítulos de cada frase colocada, usando solo las palabras dentro de su rango."""
     out = []
-    for c, a, b, t in PLACED:
+    for pl in PLACED:
+        c, a, b, t = pl[:4]
         ws = words(c); idx = [i for i, w in enumerate(ws) if a - 0.01 <= w[1] < b]
         if not idx: continue
         out += captions(c, lambda s, t=t, a=a: t + s - a, style, keywords, i0=idx[0], i1=idx[-1] + 1, **kw)
