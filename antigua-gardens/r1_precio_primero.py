@@ -18,14 +18,11 @@ BEATS = [
     dict(name='mejor', voice=('2536', 0, None), vis=[('2536', 'sync', None, Z(1.0, 1.05))]),
     dict(name='vistas', voice=('2539', 0, None), vis=[('2537', 0.0, None, Z(1.0, 1.1, cy=0.35))]),
     dict(name='cafe', voice=('2541', 0, None), vis=[('2541', 'sync', None, Z(1.0, 1.05))]),
-    dict(name='cierre', voice=('2546', 12, 24), vis=[('2546', 'sync', None, Z(1.0, 1.35, cy=0.42, ease=True))]),
+    # "Escríbeme y te agendo una visita" con el audio nuevo (Nueva grabación 21); la toma sigue en cámara lenta hasta "Soy Blanca Oliva"
+    dict(name='escribeme', voice=('A21', 0, None), vis=[('2546', 8.4, None, Z(1.0, 1.12, cy=0.42, speed=0.72))]),
+    dict(name='cierre', voice=('2546', 18, 24), vis=[('2546', 'sync', None, Z(1.12, 1.35, cy=0.42))]),
 ]
 SEGS, PLACED, M, _ = build_beats(BEATS)
-# "Escríbeme" más suave (-6 dB solo en esa palabra)
-for i, pl in enumerate(PLACED):
-    if pl[0] == '2546' and pl[1] > 8:
-        w0 = word_time('2546', 12) - pl[1] - 0.05; w1 = words('2546')[12][2] - pl[1] + 0.05
-        PLACED[i] = pl + (f"volume=eval=frame:volume='1-0.5*clip((t-{w0:.2f})/0.06,0,1)*clip(({w1:.2f}-t)/0.06,0,1)'",)
 # cintura más marcada en las tomas donde sale Blanca
 for sg in SEGS:
     if sg['src'] in {'2546', '2504', '2510', '2512', '2516', '2517', '2528', '2536', '2541'}: sg['waist'] = True   # 2521 no: el barandal del balcón se dobla
