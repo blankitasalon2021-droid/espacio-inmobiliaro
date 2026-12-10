@@ -1,5 +1,5 @@
 # Edit decision lists — Casa San Miguel Dueñas, Portal de Las Rosas 2 (Espacio Inmobiliario)
-# Three edit ideas share Dani's narration; IDEA (env var, 1/2/3) picks the pacing.
+# Three edit ideas share Dani's narration; IDEA (env var, 1-4; 4 combines 1-3) picks the pacing.
 # Segment keys: id, src, ss (source in), dur (timeline dur), speed (<1 slow), xf (transition INTO this seg),
 # tr (xfade transition name, default fade), sync=<voice anchor id> (lip-sync), punch (zoom-in start, s), freeze.
 import os
@@ -37,15 +37,13 @@ S = dict  # shorthand
 def base():
     """Version-1 cut (65.8 s): every idea starts from here."""
     segs = [
-     S(id='a', src='IMG_2389', dur=3.55, sync='a'),
-     S(id='b', src='IMG_2386', ss=0.25, dur=1.95, speed=0.6),
-     S(id='c', src='IMG_2389', dur=1.75, sync='a'),
+     S(id='a', src='IMG_2389', dur=7.25, sync='a'),          # Dani's whole intro in one take (no cut-aways)
      S(id='d', src='IMG_2393', dur=2.75, sync='d', xf=0.25),
-     S(id='e', src='IMG_2389', ss=0.35, dur=2.55, speed=0.7),
+     S(id='e', src='IMG_2393', dur=2.55, sync='d'),          # stays on Dani's original take
      S(id='f', src='IMG_2364', ss=0.2, dur=4.75),
-     S(id='g', src='IMG_2396', dur=2.55, sync='g', xf=0.25),
-     S(id='h', src='IMG_2370', ss=0.2, dur=1.95),
-     S(id='i', src='IMG_2396', dur=2.2, sync='g'),
+     # bedroom from "Esta hermosa casa…", then Dani walking out of the room
+     S(id='g', src='IMG_2370', ss=0.2, dur=3.23, xf=0.25),
+     S(id='i', src='IMG_2396', dur=3.47, sync='g'),
      S(id='j', src='IMG_2369', ss=0.05, dur=1.7),
      S(id='k', src='IMG_2399', ss=0.1, dur=2.3),
      S(id='l', src='IMG_2398', dur=1.95, sync='k'),
@@ -95,10 +93,10 @@ def build(idea):
         patch(segs, 'x', dur=1.7)
         patch(segs, 'y', xf=0.25)
         patch(segs, 'z', dur=7.2)
-    elif idea == 2:
+    elif idea in (2, 4):
         # "Pero espera…" beats: longer B-roll pauses carry the on-screen teasers; punch-ins on Dani.
         patch(segs, 'a', punch=1.55)
-        patch(segs, 'i', punch=0.9)
+        patch(segs, 'i', punch=2.3)
         patch(segs, 'j', dur=2.0, tr='fadewhite', xf=0.2)
         patch(segs, 'q', dur=1.9)
         patch(segs, 'r', dur=2.1)

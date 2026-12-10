@@ -29,3 +29,10 @@ licencias OFL en `fonts/`), #E7D3AF / #661E1A / blanco, @espacioinmobiliarioanti
 
 Uso: `IDEA=n python3 render_segments.py && IDEA=n python3 audio.py && IDEA=n python3 assemble.py`.
 `common.py` contiene la tipografía, las animaciones, la tarjeta final y los subtítulos; `audio.py` sintetiza un efecto de sonido por elemento.
+
+## Versión 3 (cambios pedidos)
+- Inicio: Dani habla en una sola toma, sin cortes, hasta "Acompáñame".
+- "En San Miguel Dueñas, precisamente…": se quitó la toma lenta de la fachada; queda la toma original de Dani.
+- "Esta hermosa casa…": entra la habitación con la frase y luego Dani saliendo de la habitación.
+- `IDEA=4` Combinación: contador de precio de la idea 1 + letras, estilo, colores y pausas "pero espera…" de la idea 2;
+  sin tarjetas ni letras sobre Dani en su toma final.

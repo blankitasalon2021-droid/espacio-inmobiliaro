@@ -216,10 +216,11 @@ def word_starts(words, toks, s0, s1):
     lens = np.array([len(t) + 2 for t in toks], float)
     return list(s0 + (s1 - 0.3 - s0) * np.concatenate([[0], np.cumsum(lens)[:-1]]) / lens.sum())
 
-def captions(tl, VOICE, SUBS, style, transcripts='transcripts.json'):
+def captions(tl, VOICE, SUBS, style, transcripts='transcripts.json', skip_clips=()):
     words_db = json.load(open(transcripts))
     vmap = {v[0]: v for v in VOICE}
     for clip, chunks in SUBS.items():
+        if clip in skip_clips: continue
         _, a, b, anc, off = vmap[clip]
         base = tl[anc][0] + off - a
         wd = words_db[clip]['words']

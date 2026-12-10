@@ -8,6 +8,8 @@ from common import *
 from edl import SEGS, VOICE, SUBS, timeline, IDEA, FPS
 tl, TOTAL = timeline()
 z0 = tl['z'][0]
+# intro beats inside Dani's single opening take
+B0 = tl['a'][0] + 3.55; C0 = tl['a'][0] + 5.5; C1 = tl['a'][1]
 
 def blk(fn, r=10, a=210):
     L = canvas(); d = ImageDraw.Draw(L); fn(d); return shadowed(L, r, a, 3)
@@ -52,24 +54,34 @@ def numbers_block(rows, t0, t1, y=250, weight=700, size=112, stagger=0.45, sfx=T
                                                         dtext(d, W/2, yy + size + 18, small, cin(30, 700), BEIGE, tr=9))),
             t0 + i * stagger, t1, fin=0.4, fout=0.35, rise=16, pop=0.12, sfx='pop' if sfx else None, sfx_gain=0.7)
 
+def price_counter(y=230):
+    """Price counts up from US$0 and lands on US$285,000 as Dani says it."""
+    c0 = tl['a'][0] + 1.45; c1 = c0 + 1.0
+    n = int((c1 - c0) * FPS)
+    for k in range(n):
+        v = int(round(285000 * ease((k + 1) / n) / 1000.0)) * 1000
+        add(blk(lambda d, v=v: dtext(d, W/2, y, f'US${v:,}', cin(128, 800), WHITE, tr=2)),
+            c0 + k / FPS, c0 + (k + 1) / FPS, fin=0, fout=0, rise=0)
+    SFX.append((c0, 'count', 0.7))
+    add(blk(lambda d: dtext(d, W/2, y, 'US$285,000', cin(128, 800), WHITE, tr=2)), c1, C1 - 0.1,
+        fin=0, fout=0.35, rise=0, pop=0.06, sfx='pop')
+    q0 = C0 - 0.2
+    add(blk(lambda d: dtext(d, W/2, 400, 'aprox. Q2,200,000', scr(80), BEIGE)), q0, C1 - 0.1,
+        fin=0.4, fout=0.35, rise=12, sfx='whoosh', sfx_gain=0.4)
+
+def teaser(t0, t1, line1, line2=None, sfx=True):
+    def _d(d):
+        dtext(d, W/2, 515, 'pero espera…', scr(124), WHITE)
+        dtext(d, W/2, 690, line1, cin(66, 800), WHITE, tr=4)
+        if line2: dtext(d, W/2, 776, line2, cin(66, 800), WHITE, tr=4)
+    add(blk(_d, 12, 225), t0, t1, fin=0.35, fout=0.3, rise=20, pop=0.1, sfx='whoosh' if sfx else None)
+
 # ============================== IDEA 1 ==============================
 def idea1():
     legibility(z0 + 0.6)
     add(blk(lambda d: dtext(d, W/2, 255, 'CASA EN VENTA', cin(42, 800), WHITE, tr=14)), 0.1, 1.5,
         fin=0.35, fout=0.25, rise=14, sfx='whoosh', sfx_gain=0.5)
-    # price counter lands on "285 mil dólares"
-    c0 = tl['a'][0] + 1.45; c1 = c0 + 1.0
-    n = int((c1 - c0) * FPS)
-    for k in range(n):
-        v = int(round(285000 * ease((k + 1) / n) / 1000.0)) * 1000
-        add(blk(lambda d, v=v: dtext(d, W/2, 230, f'US${v:,}', cin(128, 800), WHITE, tr=2)),
-            c0 + k / FPS, c0 + (k + 1) / FPS, fin=0, fout=0, rise=0)
-    SFX.append((c0, 'count', 0.7))
-    add(blk(lambda d: dtext(d, W/2, 230, 'US$285,000', cin(128, 800), WHITE, tr=2)), c1, tl['c'][1] - 0.1,
-        fin=0, fout=0.35, rise=0, pop=0.06, sfx='pop')
-    q0 = tl['c'][0] - 0.2
-    add(blk(lambda d: dtext(d, W/2, 400, 'aprox. Q2,200,000', scr(80), BEIGE)), q0, tl['c'][1] - 0.1,
-        fin=0.4, fout=0.35, rise=12, sfx='whoosh', sfx_gain=0.4)
+    price_counter()
     # location pin
     def _pin(d):
         x, y = 96, 300
@@ -82,7 +94,7 @@ def idea1():
     add(blk(lambda d: d.text((96, 418), 'ubicación privilegiada', font=scr(58), fill=BEIGE)),
         tl['e'][0] + 0.5, tl['e'][1] - 0.1, fin=0.35, fout=0.3, rise=10)
     numbers_block([('8 × 15 m', 'DE TERRENO'), ('188 m²', 'DE CONSTRUCCIÓN')], tl['f'][0] + 0.3, tl['f2'][1] - 0.15)
-    for sid, w, s in [('h', 'HABITACIÓN', None), ('j', 'BAÑO', 'privado'), ('k', 'JARDÍN', None),
+    for sid, w, s in [('g', 'HABITACIÓN', None), ('j', 'BAÑO', 'privado'), ('k', 'JARDÍN', None),
                       ('l', 'CORREDOR', 'tipo español'), ('n', 'SALA Y COMEDOR', None), ('o', 'COCINA', None),
                       ('p', 'LAVANDERÍA', None), ('t', 'TERRAZA', None), ('u', 'HABITACIÓN', 'principal'),
                       ('v', 'BAÑO', 'privado')]:
@@ -94,15 +106,9 @@ def idea1():
 def idea2():
     legibility(z0 + 0.6, bottom=(940, 1460, 1180, 0.34))
     add(blk(lambda d: (dtext(d, W/2, 250, 'CASA EN VENTA', cin(40, 800), WHITE, tr=14),
-                       dtext(d, W/2, 300, 'San Miguel Dueñas', scr(104), BEIGE))), 0.1, tl['b'][0] - 0.05,
+                       dtext(d, W/2, 300, 'San Miguel Dueñas', scr(104), BEIGE))), 0.1, B0 - 0.05,
         fin=0.45, fout=0.3, rise=16, sfx='whoosh', sfx_gain=0.5)
     numbers_block([('8 × 15 m', 'DE TERRENO'), ('188 m²', 'DE CONSTRUCCIÓN')], tl['f'][0] + 0.3, tl['f'][1] - 0.15)
-    def teaser(t0, t1, line1, line2=None, sfx=True):
-        def _d(d):
-            dtext(d, W/2, 515, 'pero espera…', scr(124), WHITE)
-            dtext(d, W/2, 690, line1, cin(66, 800), WHITE, tr=4)
-            if line2: dtext(d, W/2, 776, line2, cin(66, 800), WHITE, tr=4)
-        add(blk(_d, 12, 225), t0, t1, fin=0.35, fout=0.3, rise=20, pop=0.1, sfx='whoosh' if sfx else None)
     teaser(tl['j'][0] + 0.15, tl['j'][1] - 0.05, 'AÚN FALTA', 'LO MEJOR')
     teaser(tl['q'][0] + 0.1, tl['r'][1] - 0.1, 'SUBAMOS A', 'LA TERRAZA')
     teaser(tl['x'][0] + 0.1, tl['x'][1] - 0.05, '¿TE IMAGINAS', 'VIVIENDO AQUÍ?', sfx=False)   # emotional: no sound
@@ -128,21 +134,21 @@ def idea3():
         fin=0.6, fout=0.35, rise=12, sfx='whoosh', sfx_gain=0.4)
     p0 = tl['a'][0] + 1.55
     add(blk(lambda d: (dtext(d, W/2, 240, 'US$285,000', cin(112, 450), WHITE, tr=3),
-                       dtext(d, W/2, 380, 'APROX. Q2,200,000', cin(30, 500), BEIGE, tr=10))), p0, tl['c'][0] - 0.1,
+                       dtext(d, W/2, 380, 'APROX. Q2,200,000', cin(30, 500), BEIGE, tr=10))), p0, C0 - 0.1,
         fin=0.5, fout=0.35, rise=14, sfx='pop', sfx_gain=0.6)
     # spoiler cards while Dani says "...quetzales. Acompáñame."
-    t0 = tl['c'][0] + 0.05; t1 = tl['c'][1] + 0.15
+    t0 = C0 + 0.05; t1 = C1 + 0.15
     for i, (sid, at, cx, rot) in enumerate([('w', 1.2, 300, -6), ('o', 0.8, 540, 2), ('f', 1.5, 780, 7)]):
         add(card(still(sid, at), cx, 500, w=250, rot=rot), t0 + i * 0.18, t1, fin=0.35, fout=0.25, rise=60,
             pop=0.2, sfx='pop', sfx_gain=0.6)
     add(blk(lambda d: dtext(d, W/2, 760, 'un adelanto', scr(70), WHITE)), t0 + 0.6, t1, fin=0.35, fout=0.25, rise=8)
     numbers_block([('8 × 15 m', 'DE TERRENO'), ('188 m²', 'DE CONSTRUCCIÓN')], tl['f'][0] + 0.3, tl['f'][1] - 0.15,
                   weight=450, size=104, stagger=0.5)
-    # terrace spoiler over the hallway shot
-    g0 = tl['g'][0] + 0.45
-    add(card(still('x', 1.0), 540, 520, w=380, ratio=1.0, rot=-3), g0, tl['g'][1] - 0.05, fin=0.4, fout=0.3,
+    # terrace spoiler over the bathroom shot
+    g0 = tl['j'][0] + 0.1
+    add(card(still('x', 1.0), 540, 520, w=380, ratio=1.0, rot=-3), g0, tl['j'][1] - 0.05, fin=0.4, fout=0.3,
         rise=50, pop=0.15, sfx='pop', sfx_gain=0.6)
-    add(blk(lambda d: dtext(d, W/2, 750, 'spoiler: la terraza', scr(74), WHITE), 9, 245), g0 + 0.3, tl['g'][1] - 0.05,
+    add(blk(lambda d: dtext(d, W/2, 750, 'spoiler: la terraza', scr(74), WHITE), 9, 245), g0 + 0.3, tl['j'][1] - 0.05,
         fin=0.35, fout=0.3, rise=8)
     # kitchen + laundry cards over the corridor-to-dining shot
     m0 = tl['m'][0] + 0.1
@@ -156,7 +162,22 @@ def idea3():
     captions(tl, VOICE, SUBS, 'editorial')
     closing(z0 + 0.8, TOTAL, price_dur=3.4, logo_style='assemble')
 
-{1: idea1, 2: idea2, 3: idea3}[IDEA]()
+
+# ============================== IDEA 4 ==============================
+def idea4():
+    """Combination: price counter of idea 1 + lettering, colours and teasers of idea 2; nothing over Dani at the end."""
+    legibility(tl['y'][0], bottom=(940, 1460, 1180, 0.34))
+    add(blk(lambda d: dtext(d, W/2, 255, 'CASA EN VENTA', cin(42, 800), WHITE, tr=14)), 0.1, 1.5,
+        fin=0.35, fout=0.25, rise=14, sfx='whoosh', sfx_gain=0.5)
+    price_counter()
+    numbers_block([('8 × 15 m', 'DE TERRENO'), ('188 m²', 'DE CONSTRUCCIÓN')], tl['f'][0] + 0.3, tl['f'][1] - 0.15)
+    teaser(tl['j'][0] + 0.15, tl['j'][1] - 0.05, 'AÚN FALTA', 'LO MEJOR')
+    teaser(tl['q'][0] + 0.1, tl['r'][1] - 0.1, 'SUBAMOS A', 'LA TERRAZA')
+    teaser(tl['x'][0] + 0.1, tl['x'][1] - 0.05, '¿TE IMAGINAS', 'VIVIENDO AQUÍ?', sfx=False)
+    captions(tl, VOICE, SUBS, 'stack', skip_clips={'IMG_2409'})   # Dani's closing take stays clean
+    closing(z0 + 0.7, TOTAL, price_dur=3.4, logo_style='fade')
+
+{1: idea1, 2: idea2, 3: idea3, 4: idea4}[IDEA]()
 
 if __name__ == '__main__':
     import sys
