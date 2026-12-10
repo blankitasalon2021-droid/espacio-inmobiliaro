@@ -34,7 +34,14 @@ def dtext(d, x, y, t, f, fill, tr=0, center=True):
 
 def canvas(): return Image.new('RGBA', (W, H))
 
+STRONG_SHADOW = False   # final cut: no dark gradient bands, so text carries a tight extra shadow
+
 def shadowed(L, radius=7, alpha=120, dy=3):
+    if STRONG_SHADOW and radius < 12:
+        L = _shadow(L, 2.5, 235, 1)
+    return _shadow(L, radius, alpha, dy)
+
+def _shadow(L, radius, alpha, dy):
     a = L.split()[3].point(lambda v: v * alpha // 255).filter(ImageFilter.GaussianBlur(radius))
     sh = Image.new('RGBA', L.size, (25, 12, 8, 255)); sh.putalpha(a)
     out = Image.new('RGBA', L.size); out.alpha_composite(sh, (0, dy)); out.alpha_composite(L)

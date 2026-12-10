@@ -1,5 +1,5 @@
 # Edit decision lists — Casa San Miguel Dueñas, Portal de Las Rosas 2 (Espacio Inmobiliario)
-# Three edit ideas share Dani's narration; IDEA (env var, 1-4; 4 combines 1-3) picks the pacing.
+# Three edit ideas share Dani's narration; IDEA (env var, 1-5; 4 combines 1-3; 5 = final cut chosen from 4) picks the pacing.
 # Segment keys: id, src, ss (source in), dur (timeline dur), speed (<1 slow), xf (transition INTO this seg),
 # tr (xfade transition name, default fade), sync=<voice anchor id> (lip-sync), punch (zoom-in start, s), freeze.
 import os
@@ -93,7 +93,7 @@ def build(idea):
         patch(segs, 'x', dur=1.7)
         patch(segs, 'y', xf=0.25)
         patch(segs, 'z', dur=7.2)
-    elif idea in (2, 4):
+    elif idea in (2, 4, 5):
         # "Pero espera…" beats: longer B-roll pauses carry the on-screen teasers; punch-ins on Dani.
         patch(segs, 'a', punch=1.55)
         patch(segs, 'i', punch=2.3)
@@ -111,6 +111,10 @@ def build(idea):
         patch(segs, 'w', dur=2.9)
         patch(segs, 'z', dur=7.8, xf=0.8)
         voice = [(c, a, o + {'d': 0.25, 'g': 0.35}.get(a, 0.0)) for c, a, o in voice]
+    if idea == 5:
+        # Final cut (chosen: combination video) — drop the repeated stairs shot (feet climbing), keep the reveal.
+        segs[:] = [x for x in segs if x['id'] != 'r']
+        patch(segs, 'q', dur=2.1)
     vfull = []
     for clip, anc, off in voice:
         a, b = VOICE_SRC[clip]; vfull.append((clip, a, b, anc, off))

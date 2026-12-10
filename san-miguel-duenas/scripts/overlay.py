@@ -69,9 +69,9 @@ def price_counter(y=230):
     add(blk(lambda d: dtext(d, W/2, 400, 'aprox. Q2,200,000', scr(80), BEIGE)), q0, C1 - 0.1,
         fin=0.4, fout=0.35, rise=12, sfx='whoosh', sfx_gain=0.4)
 
-def teaser(t0, t1, line1, line2=None, sfx=True):
+def teaser(t0, t1, line1, line2=None, sfx=True, lead=True):
     def _d(d):
-        dtext(d, W/2, 515, 'pero espera…', scr(124), WHITE)
+        if lead: dtext(d, W/2, 515, 'pero espera…', scr(124), WHITE)
         dtext(d, W/2, 690, line1, cin(66, 800), WHITE, tr=4)
         if line2: dtext(d, W/2, 776, line2, cin(66, 800), WHITE, tr=4)
     add(blk(_d, 12, 225), t0, t1, fin=0.35, fout=0.3, rise=20, pop=0.1, sfx='whoosh' if sfx else None)
@@ -177,7 +177,27 @@ def idea4():
     captions(tl, VOICE, SUBS, 'stack', skip_clips={'IMG_2409'})   # Dani's closing take stays clean
     closing(z0 + 0.7, TOTAL, price_dur=3.4, logo_style='fade')
 
-{1: idea1, 2: idea2, 3: idea3, 4: idea4}[IDEA]()
+# ============================== IDEA 5 (final) ==============================
+def idea5():
+    """Final cut from the combination: no gradient bands, no "pero espera…", laundry label, logo draws itself,
+    nothing over Dani's closing take."""
+    import common; common.STRONG_SHADOW = True
+    add(blk(lambda d: dtext(d, W/2, 255, 'CASA EN VENTA', cin(42, 800), WHITE, tr=14)), 0.1, 1.5,
+        fin=0.35, fout=0.25, rise=14, sfx='whoosh', sfx_gain=0.5)
+    price_counter()
+    numbers_block([('8 × 15 m', 'DE TERRENO'), ('188 m²', 'DE CONSTRUCCIÓN')], tl['f'][0] + 0.3, tl['f'][1] - 0.15)
+    teaser(tl['j'][0] + 0.15, tl['j'][1] - 0.05, 'AÚN FALTA', 'LO MEJOR', lead=False)
+    def _lav(d):
+        dtext(d, W/2, 600, 'ÁREA DE', cin(66, 800), WHITE, tr=4)
+        dtext(d, W/2, 686, 'LAVANDERÍA', cin(66, 800), WHITE, tr=4)
+        dtext(d, W/2, 770, 'con salida al jardín', scr(84), BEIGE)
+    add(blk(_lav, 12, 225), tl['p'][0] + 0.2, tl['p'][1] - 0.05, fin=0.35, fout=0.3, rise=20, pop=0.1, sfx='whoosh')
+    teaser(tl['q'][0] + 0.1, tl['q'][1] - 0.1, 'SUBAMOS A', 'LA TERRAZA', lead=False)
+    teaser(tl['x'][0] + 0.1, tl['x'][1] - 0.05, '¿TE IMAGINAS', 'VIVIENDO AQUÍ?', sfx=False, lead=False)
+    captions(tl, VOICE, SUBS, 'stack', skip_clips={'IMG_2409'})
+    closing(z0 + 0.7, TOTAL, price_dur=3.4, logo_style='draw')
+
+{1: idea1, 2: idea2, 3: idea3, 4: idea4, 5: idea5}[IDEA]()
 
 if __name__ == '__main__':
     import sys

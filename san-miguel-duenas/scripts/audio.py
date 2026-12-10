@@ -1,6 +1,7 @@
 # Voice cleanup + original score + one sound effect per animated element + ducking + loudness (-14 LUFS).
 import subprocess, numpy as np, wave, os, json
-from edl import VOICE, timeline, IDEA
+from edl import VOICE, SEGS, timeline, IDEA
+NOMUSIC = IDEA == 5   # final cut: no music, only the shots' own background sound + effects
 import overlay
 from common import SFX
 SR = 48000
@@ -73,12 +74,28 @@ for i, (t, kind, gain) in enumerate(sorted(SFX)):
     fx[0, s:e] += y[:e - s] * np.sqrt((1 - pan) / 2) * 1.41; fx[1, s:e] += y[:e - s] * np.sqrt((1 + pan) / 2) * 1.41
 savewav(f'{A}/fx.wav', fx)
 
-sect = [0, tl['d'][0], tl['k'][0], tl['s'][0], tl['y'][0]]
-run(['python3', 'music.py', str(TOTAL), f'{A}/music_raw.wav', ','.join(f'{s:.2f}' for s in sect)])
+if NOMUSIC:
+    # Background sound: each B-roll shot keeps its own location audio (voice clips already carry theirs).
+    amb = np.zeros((2, N), np.float32)
+    for sg in SEGS:
+        if sg.get('sync') or sg.get('freeze') or sg.get('speed', 1.0) != 1.0: continue
+        st, en = tl[sg['id']]; d = en - st
+        out = f"{A}/amb_{sg['id']}.wav"
+        run(['ffmpeg', '-v', 'error', '-y', '-ss', f"{sg['ss']:.3f}", '-t', f'{d:.3f}', '-i', f"norm/{sg['src']}.mov",
+             '-af', f"highpass=f=90,lowpass=f=12000,afftdn=nr=8:nf=-45,afade=t=in:d=0.12,afade=t=out:st={max(0, d - 0.15):.3f}:d=0.15",
+             '-ac', '2', '-ar', str(SR), out])
+        x = load(out)
+        rms = np.sqrt(np.mean(x ** 2)) + 1e-9
+        x *= min(0.035 / rms, 6.0)           # bring quiet rooms up to a gentle, even bed (about -29 dBFS RMS)
+        i0 = int(st * SR); e = min(N, i0 + x.shape[1]); amb[:, i0:e] += x[:, :e - i0]
+    savewav(f'{A}/music_raw.wav', amb)       # the "bed" slot holds ambience instead of music
+else:
+    sect = [0, tl['d'][0], tl['k'][0], tl['s'][0], tl['y'][0]]
+    run(['python3', 'music.py', str(TOTAL), f'{A}/music_raw.wav', ','.join(f'{s:.2f}' for s in sect)])
 
 run(['ffmpeg', '-v', 'error', '-y', '-i', f'{A}/music_raw.wav', '-i', f'{A}/voice_bus.wav', '-i', f'{A}/fx.wav',
      '-filter_complex',
-     "[0:a]volume=-3dB[m];[1:a]asplit=3[v][key][key2];"
+     ("[0:a]volume=0dB[m];" if NOMUSIC else "[0:a]volume=-3dB[m];") + "[1:a]asplit=3[v][key][key2];"
      "[m][key]sidechaincompress=threshold=0.05:ratio=4:attack=80:release=600:makeup=1[md];"
      "[2:a][key2]sidechaincompress=threshold=0.08:ratio=2.5:attack=20:release=300[fd];"
      "[md][v][fd]amix=inputs=3:normalize=0[mix];[mix]alimiter=limit=0.95:attack=5:release=60",
