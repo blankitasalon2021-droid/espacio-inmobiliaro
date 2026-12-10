@@ -185,7 +185,8 @@ def idea5(clean_end=True):
     add(blk(lambda d: dtext(d, W/2, 255, 'CASA EN VENTA', cin(42, 800), WHITE, tr=14)), 0.1, 1.5,
         fin=0.35, fout=0.25, rise=14, sfx='whoosh', sfx_gain=0.5)
     price_counter()
-    numbers_block([('8 × 15 m', 'DE TERRENO'), ('188 m²', 'DE CONSTRUCCIÓN')], tl['f'][0] + 0.3, tl['f'][1] - 0.15)
+    nb0, nb1 = tl['f'] if 'f' in tl else (tl['e'][1] - 4.75, tl['e'][1])   # same moment in the narration
+    numbers_block([('8 × 15 m', 'DE TERRENO'), ('188 m²', 'DE CONSTRUCCIÓN')], nb0 + 0.3, nb1 - 0.15)
     teaser(tl['j'][0] + 0.15, tl['j'][1] - 0.05, 'AÚN FALTA', 'LO MEJOR', lead=False)
     def _lav(d):
         dtext(d, W/2, 600, 'ÁREA DE', cin(66, 800), WHITE, tr=4)

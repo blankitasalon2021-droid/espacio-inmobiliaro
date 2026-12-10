@@ -5,7 +5,8 @@ import subprocess, numpy as np, os, sys, math, hashlib, json
 from concurrent.futures import ThreadPoolExecutor
 from edl import SEGS, FPS, IDEA
 PREMIUM = IDEA == 6
-if PREMIUM: from skin import SEEDS, process as skin_process   # lighter skin on Dani only   # cinema-camera look: cleaner noise, filmic tone, adaptive sharpening
+SKIN = False   # skin-lightening pass (scripts/skin.py) tried in v3; the client preferred Dani's natural skin tone
+if PREMIUM and SKIN: from skin import SEEDS, process as skin_process   # cinema-camera look: cleaner noise, filmic tone, adaptive sharpening
 W, H = 1080, 1920
 os.makedirs('cache', exist_ok=True); os.makedirs(f'seg/{IDEA}', exist_ok=True)
 _stats = {}
@@ -33,7 +34,7 @@ def render(s):
     key['ss'] = round(key['ss'], 3)
     if PREMIUM:
         key['look'] = 'premium1'
-        if s['id'] in SEEDS and s.get('sync'): key['skin'] = ('v1', SEEDS[s['id']])
+        if SKIN and s['id'] in SEEDS and s.get('sync'): key['skin'] = ('v1', SEEDS[s['id']])
     h = hashlib.md5(json.dumps(key, sort_keys=True).encode()).hexdigest()[:12]
     out = f"cache/{h}.mp4"
     link = f"seg/{IDEA}/{s['id']}.mp4"

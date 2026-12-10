@@ -116,6 +116,9 @@ def build(idea):
         segs[:] = [x for x in segs if x['id'] != 'r']
         patch(segs, 'q', dur=2.1)
     if idea == 6:
+        # Dani stays on camera until he finishes "…188 metros cuadrados de construcción" (no B-roll cut-away).
+        segs[:] = [x for x in segs if x['id'] != 'f']
+        patch(segs, 'e', dur=2.55 + 4.75)
         # Kitchen shot lands on the word "cocina": sala shot starts on "sala", kitchen at ~32.1 s; later cuts unchanged.
         patch(segs, 'm', dur=1.55)
         patch(segs, 'n', dur=1.0)
