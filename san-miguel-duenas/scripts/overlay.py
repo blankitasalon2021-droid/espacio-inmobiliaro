@@ -178,7 +178,7 @@ def idea4():
     closing(z0 + 0.7, TOTAL, price_dur=3.4, logo_style='fade')
 
 # ============================== IDEA 5 (final) ==============================
-def idea5():
+def idea5(clean_end=True):
     """Final cut from the combination: no gradient bands, no "pero espera…", laundry label, logo draws itself,
     nothing over Dani's closing take."""
     import common; common.STRONG_SHADOW = True
@@ -194,10 +194,10 @@ def idea5():
     add(blk(_lav, 12, 225), tl['p'][0] + 0.2, tl['p'][1] - 0.05, fin=0.35, fout=0.3, rise=20, pop=0.1, sfx='whoosh')
     teaser(tl['q'][0] + 0.1, tl['q'][1] - 0.1, 'SUBAMOS A', 'LA TERRAZA', lead=False)
     teaser(tl['x'][0] + 0.1, tl['x'][1] - 0.05, '¿TE IMAGINAS', 'VIVIENDO AQUÍ?', sfx=False, lead=False)
-    captions(tl, VOICE, SUBS, 'stack', skip_clips={'IMG_2409'})
+    captions(tl, VOICE, SUBS, 'stack', skip_clips={'IMG_2409'} if clean_end else ())
     closing(z0 + 0.7, TOTAL, price_dur=3.4, logo_style='draw')
 
-{1: idea1, 2: idea2, 3: idea3, 4: idea4, 5: idea5, 6: idea5}[IDEA]()
+{1: idea1, 2: idea2, 3: idea3, 4: idea4, 5: idea5, 6: lambda: idea5(clean_end=False)}[IDEA]()
 
 if __name__ == '__main__':
     import sys

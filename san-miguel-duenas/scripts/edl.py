@@ -24,7 +24,7 @@ SUBS = {
               ("está en el primer nivel.", 7.6, 8.65)],
  'IMG_2398': [("Contamos también", 1.6, 2.42), ("con un jardín de buen tamaño", 2.42, 3.45),
               ("que lo ameniza", 3.45, 4.1), ("un corredor tipo español", 4.1, 5.15), ("que le da entrada", 5.15, 6.02),
-              ("al área social,", 6.02, 6.7), ("donde está la sala,", 6.7, 7.6), ("comedor y la cocina.", 7.6, 8.55)],
+              ("al área social,", 6.02, 6.7), ("donde está la sala,", 6.7, 7.6), ("comedor y", 7.6, 8.12), ("la cocina.", 8.12, 8.9)],
  'IMG_2406': [("Y en el segundo nivel", 2.86, 4.1), ("tenemos este hermoso", 4.1, 5.16), ("espacio de terraza,", 5.16, 6.1),
               ("además de las dos habitaciones,", 6.1, 7.5), ("la principal con walk-in closet", 7.6, 9.05),
               ("y baño privado.", 9.05, 10.0)],
@@ -115,6 +115,11 @@ def build(idea):
         # Final cut (chosen: combination video) — drop the repeated stairs shot (feet climbing), keep the reveal.
         segs[:] = [x for x in segs if x['id'] != 'r']
         patch(segs, 'q', dur=2.1)
+    if idea == 6:
+        # Kitchen shot lands on the word "cocina": sala shot starts on "sala", kitchen at ~32.1 s; later cuts unchanged.
+        patch(segs, 'm', dur=1.55)
+        patch(segs, 'n', dur=1.0)
+        patch(segs, 'o', dur=3.35)
     vfull = []
     for clip, anc, off in voice:
         a, b = VOICE_SRC[clip]; vfull.append((clip, a, b, anc, off))

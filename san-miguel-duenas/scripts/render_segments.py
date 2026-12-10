@@ -4,7 +4,8 @@
 import subprocess, numpy as np, os, sys, math, hashlib, json
 from concurrent.futures import ThreadPoolExecutor
 from edl import SEGS, FPS, IDEA
-PREMIUM = IDEA == 6   # cinema-camera look: cleaner noise, filmic tone, adaptive sharpening
+PREMIUM = IDEA == 6
+if PREMIUM: from skin import SEEDS, process as skin_process   # lighter skin on Dani only   # cinema-camera look: cleaner noise, filmic tone, adaptive sharpening
 W, H = 1080, 1920
 os.makedirs('cache', exist_ok=True); os.makedirs(f'seg/{IDEA}', exist_ok=True)
 _stats = {}
@@ -30,7 +31,9 @@ def grade(src):
 def render(s):
     key = {k: s.get(k) for k in ('src', 'ss', 'dur', 'speed', 'freeze', 'closing', 'punch')}
     key['ss'] = round(key['ss'], 3)
-    if PREMIUM: key['look'] = 'premium1'
+    if PREMIUM:
+        key['look'] = 'premium1'
+        if s['id'] in SEEDS and s.get('sync'): key['skin'] = ('v1', SEEDS[s['id']])
     h = hashlib.md5(json.dumps(key, sort_keys=True).encode()).hexdigest()[:12]
     out = f"cache/{h}.mp4"
     link = f"seg/{IDEA}/{s['id']}.mp4"
@@ -65,7 +68,10 @@ def render(s):
     cmd = ['ffmpeg', '-v', 'error', '-y', '-ss', str(s['ss']), '-t', f'{srcdur:.3f}', '-i', f"norm/{s['src']}.mov",
            '-vf', vf, '-frames:v', str(nfr), '-an', '-c:v', 'libx264', '-crf', '10' if PREMIUM else '12', '-preset', 'medium',
            '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', out + '.tmp.mp4']
-    subprocess.run(cmd, check=True); os.replace(out + '.tmp.mp4', out)
+    subprocess.run(cmd, check=True)
+    if key.get('skin'):
+        skin_process(out + '.tmp.mp4', out + '.skin.mp4', SEEDS[s['id']], FPS); os.replace(out + '.skin.mp4', out + '.tmp.mp4')
+    os.replace(out + '.tmp.mp4', out)
     return s['id'], 'rendered'
 
 if __name__ == '__main__':
