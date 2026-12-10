@@ -1,22 +1,22 @@
 # Joins graded segments (cuts + dissolves), overlays the animated graphics track (piped RGBA), muxes master audio.
 import subprocess, sys, threading
-from edl import SEGS, timeline, FPS
+from edl import SEGS, timeline, FPS, IDEA
 import overlay
 tl, TOTAL = timeline()
-OUT = sys.argv[1] if len(sys.argv) > 1 else 'final.mp4'
-AUD = sys.argv[2] if len(sys.argv) > 2 else 'aud/master.wav'
+OUT = sys.argv[1] if len(sys.argv) > 1 else f'idea{IDEA}.mp4'
+AUD = sys.argv[2] if len(sys.argv) > 2 else f'aud{IDEA}/master.wav'
 NF = round(TOTAL * FPS)
 
 inputs = []; fc = []
 for s in SEGS:
-    inputs += ['-i', f"seg/{s['id']}.mp4"]
+    inputs += ['-i', f"seg/{IDEA}/{s['id']}.mp4"]
 fc.append(f"[0:v]setpts=N/{FPS}/TB,fps={FPS},settb=1/{FPS},setpts=PTS-STARTPTS[s0]"); cur = '[s0]'; curlen = SEGS[0]['dur']
 for k, s in enumerate(SEGS[1:], start=1):
     fc.append(f"[{k}:v]setpts=N/{FPS}/TB,fps={FPS},settb=1/{FPS},setpts=PTS-STARTPTS[s{k}]")
     xf = s.get('xf', 0)
     if xf:
         off = curlen - xf
-        fc.append(f"{cur}[s{k}]xfade=transition=fade:duration={xf}:offset={off:.4f},settb=1/{FPS}[j{k}]")
+        fc.append(f"{cur}[s{k}]xfade=transition={s.get('tr', 'fade')}:duration={xf}:offset={off:.4f},settb=1/{FPS}[j{k}]")
         curlen = off + s['dur']
     else:
         fc.append(f"{cur}[s{k}]concat=n=2:v=1:a=0,settb=1/{FPS}[j{k}]")

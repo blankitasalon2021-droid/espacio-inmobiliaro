@@ -18,3 +18,14 @@ Pipeline (se ejecuta desde una carpeta con `src/` = clips originales, `fonts/` y
 7. `scripts/assemble.py` — montaje final H.264 + AAC.
 
 Los videos originales y renders no se incluyen en el repositorio.
+
+## Versión 2: tres ideas basadas en videos de referencia (dic 2026)
+Análisis en `referencias/ficha_referencias.md`. Marca Espacio: Cinzel (+ Great Vibes como acento manuscrito,
+licencias OFL en `fonts/`), #E7D3AF / #661E1A / blanco, @espacioinmobiliarioantigua, tarjeta final de `editar-video`.
+
+- `IDEA=1` Precio que sube (~62 s): contador de precio, pin de ubicación, etiquetas de ambiente con línea, logo que se dibuja.
+- `IDEA=2` Pero espera… (~66 s): subtítulos grande/chico, pausas de suspenso con flash, acercamientos a Dani, burbuja "ESCRÍBENOS CASA", logo con fundido.
+- `IDEA=3` Tour editorial (~64 s): subtítulos finos, tarjetas de foto flotantes ("un adelanto", "spoiler"), disolvencias, logo que se arma.
+
+Uso: `IDEA=n python3 render_segments.py && IDEA=n python3 audio.py && IDEA=n python3 assemble.py`.
+`common.py` contiene la tipografía, las animaciones, la tarjeta final y los subtítulos; `audio.py` sintetiza un efecto de sonido por elemento.

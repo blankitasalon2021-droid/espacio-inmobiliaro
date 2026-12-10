@@ -1,258 +1,163 @@
-# Animated overlay track — San Miguel Dueñas. (titles, data, kinetic captions, closing) rendered frame-by-frame as RGBA.
-# Style follows the client's reference reels: bright, light soft shadows, beige serif italics,
-# bold spaced sans caps, wine pills, word-by-word captions.
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
-import numpy as np, json, re
-from edl import SEGS, VOICE, SUBS, timeline, FPS
-W, H = 1080, 1920
-BEIGE = (231, 211, 175); VINO = (102, 30, 26); WHITE = (255, 255, 255)
-FT = ['lnum', 'kern']
-SYM = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
-
-def font(name, size, wght):
-    f = ImageFont.truetype('fonts/' + name, size); f.set_variation_by_axes([wght]); return f
-corm = lambda s, w=600: font('Cormorant.ttf', s, w)
-cormi = lambda s, w=600: font('CormorantItalic.ttf', s, w)
-mont = lambda s, w=600: font('Montserrat.ttf', s, w)
-
-def tw(t, f, tr=0):
-    if not tr: return f.getlength(t, features=FT)
-    return sum(f.getlength(c, features=FT) for c in t) + tr * (len(t) - 1)
-
-def dtext(d, x, y, t, f, fill, tr=0, center=True):
-    w = tw(t, f, tr); x = x - w / 2 if center else x
-    if not tr: d.text((x, y), t, font=f, fill=fill, features=FT); return w
-    for c in t:
-        d.text((x, y), c, font=f, fill=fill, features=FT); x += f.getlength(c, features=FT) + tr
-    return w
-
-def shadowed(L, radius=7, alpha=120, dy=3):
-    a = L.split()[3].point(lambda v: v * alpha // 255).filter(ImageFilter.GaussianBlur(radius))
-    sh = Image.new('RGBA', L.size, (25, 12, 8, 255)); sh.putalpha(a)
-    out = Image.new('RGBA', L.size); out.alpha_composite(sh, (0, dy)); out.alpha_composite(L)
-    return out
-
-class Layer:
-    def __init__(self, img, t0, t1, fin=0.5, fout=0.4, rise=18, scale_in=False):
-        bb = img.getbbox() or (0, 0, 1, 1)
-        pad = 2
-        bb = (max(0, bb[0] - pad), max(0, bb[1] - pad), min(W, bb[2] + pad), min(H, bb[3] + pad))
-        self.x, self.y = bb[0], bb[1]
-        a = np.asarray(img.crop(bb)).astype(np.float32) / 255.0
-        self.rgb = a[..., :3]; self.a = a[..., 3:4]
-        self.t0, self.t1, self.fin, self.fout, self.rise = t0, t1, fin, fout, rise
-    def alpha_at(self, t):
-        if t < self.t0 or t >= self.t1: return 0.0, 0
-        k = 1.0
-        if self.fin > 0: k = min(k, (t - self.t0) / self.fin)
-        if self.fout > 0: k = min(k, (self.t1 - t) / self.fout)
-        k = max(0.0, min(1.0, k))
-        e = 1 - (1 - min(1.0, (t - self.t0) / max(self.fin * 1.3, 1e-3))) ** 3
-        return k * k * (3 - 2 * k), int(round(self.rise * (1 - e)))
-
-layers = []
+# Animated graphics track for the three edit ideas (IDEA env var). Rendered frame-by-frame as RGBA.
+#  1 — "Precio que sube": price counter, location pin, room labels with drawn line, kinetic captions, logo draws itself.
+#  2 — "Pero espera…": stacked big/small captions, teaser beats, punch-ins, comment-keyword bubble, logo fades in.
+#  3 — "Tour editorial": thin captions, floating photo cards (spoilers), elegant numbers, logo assembles.
+import subprocess, io, math
+from PIL import Image, ImageDraw, ImageFilter
+from common import *
+from edl import SEGS, VOICE, SUBS, timeline, IDEA, FPS
 tl, TOTAL = timeline()
-def canvas(): return Image.new('RGBA', (W, H))
+z0 = tl['z'][0]
 
-# ---------------- Legibility gradients (behind all text, until the closing card) ----------------
-def gradient(y0, y1, peak, a):
-    g = np.zeros((H, W, 4), np.uint8); ys = np.arange(H)
-    prof = np.where(ys < peak, (ys - y0) / max(peak - y0, 1), (y1 - ys) / max(y1 - peak, 1))
-    prof = np.clip(prof, 0, 1) ** 1.6 * a
-    g[..., 0] = 20; g[..., 1] = 12; g[..., 2] = 8; g[..., 3] = (prof * 255)[:, None].astype(np.uint8)
-    return Image.fromarray(g, 'RGBA')
-GEND = tl['z'][0] + 0.6
-layers.append(Layer(gradient(0, 760, 120, 0.42), 0.0, GEND, fin=0.0, fout=0.6, rise=0))
-layers.append(Layer(gradient(1120, 1620, 1350, 0.38), 0.0, GEND, fin=0.0, fout=0.6, rise=0))
+def blk(fn, r=10, a=210):
+    L = canvas(); d = ImageDraw.Draw(L); fn(d); return shadowed(L, r, a, 3)
 
-# ---------------- Hook title + price ----------------
-L = canvas(); d = ImageDraw.Draw(L)
-dtext(d, W / 2, 250, 'CASA EN VENTA', mont(40, 700), WHITE, tr=12)
-dtext(d, W / 2, 305, 'San Miguel Dueñas', cormi(92, 650), BEIGE)
-layers.append(Layer(shadowed(L, 11, 210, 3), 0.15, tl['a'][0] + 1.55, fin=0.6, fout=0.35, rise=22))
-L = canvas(); d = ImageDraw.Draw(L)
-dtext(d, W / 2, 255, 'US$285,000', corm(150, 650), WHITE, tr=2)
-dtext(d, W / 2, 430, 'aprox. Q2,200,000', cormi(62, 650), BEIGE)
-layers.append(Layer(shadowed(L, 12, 220, 3), tl['a'][0] + 1.6, tl['c'][1] - 0.1, fin=0.45, fout=0.4, rise=20))
+def still(sid, at=0.5):
+    """Graded still from a rendered segment (for photo cards)."""
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'seg/{IDEA}/{sid}.mp4', '-vf',
+                          f"select=eq(n\\,{int(at * FPS)})", '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'png', '-'],
+                         capture_output=True).stdout
+    return Image.open(io.BytesIO(raw)).convert('RGB')
 
-# ---------------- Data blocks ----------------
-def data_numbers(rows, y=250):
+def card(img, cx, cy, w=300, ratio=1.25, rot=0.0, border=7, crop_y=0.42):
+    h = int(w * ratio)
+    s = w / img.width; im = img.resize((w, int(img.height * s)), Image.LANCZOS)
+    top = int((im.height - h) * crop_y); im = im.crop((0, top, w, top + h))
+    c = Image.new('RGBA', (w + 2 * border, h + 2 * border), (0, 0, 0, 0)); d = ImageDraw.Draw(c)
+    d.rounded_rectangle((0, 0, c.width - 1, c.height - 1), radius=30, fill=WHITE + (255,))
+    m = Image.new('L', (w, h)); ImageDraw.Draw(m).rounded_rectangle((0, 0, w - 1, h - 1), radius=24, fill=255)
+    c.paste(im, (border, border), m)
+    c = c.rotate(rot, resample=Image.BICUBIC, expand=True)
+    L = canvas(); L.alpha_composite(c, (int(cx - c.width / 2), int(cy - c.height / 2)))
+    return shadowed(L, 16, 150, 8)
+
+def label(word, script, y=330, x=96, t0=0, t1=0, sfx=True):
+    """Room label: bold Cinzel word + script accent, underline that bends down (drawn left→right)."""
     L = canvas(); d = ImageDraw.Draw(L)
-    for big, small in rows:
-        dtext(d, W / 2, y, big, corm(118, 700), WHITE); y += 132
-        dtext(d, W / 2, y, small, mont(30, 700), WHITE, tr=8); y += 78
-    return shadowed(L, 12, 215, 3)
+    fb = cin(56, 800); fs = scr(70)
+    wb = dtext(d, x, y, word, fb, WHITE, tr=3, center=False)
+    ws = 0
+    if script:
+        ws = tw(script, fs); d.text((x + wb + 14, y - 14), script, font=fs, fill=BEIGE)
+    ly = y + 78; lx1 = x + wb + (ws + 14 if script else 0) + 10
+    d.line((x - 6, ly, lx1, ly), fill=BEIGE, width=3)
+    d.line((lx1, ly, lx1 + 34, ly + 34), fill=BEIGE, width=3)
+    add(shadowed(L, 7, 200, 2), t0, t1, fin=0.25, fout=0.3, rise=0, dx=-30, wipe='l', wdur=0.55,
+        sfx='whoosh' if sfx else None, sfx_gain=0.5)
 
-def data_italic(big, small, y=260):
-    L = canvas(); d = ImageDraw.Draw(L)
-    dtext(d, W / 2, y, big, cormi(104, 700), WHITE)
-    dtext(d, W / 2, y + 128, small, mont(32, 700), WHITE, tr=8)
-    return shadowed(L, 12, 215, 3)
+def numbers_block(rows, t0, t1, y=250, weight=700, size=112, stagger=0.45, sfx=True):
+    for i, (big, small) in enumerate(rows):
+        yy = y + i * 205
+        add(blk(lambda d, yy=yy, big=big, small=small: (dtext(d, W/2, yy, big, cin(size, weight), WHITE, tr=2),
+                                                        dtext(d, W/2, yy + size + 18, small, cin(30, 700), BEIGE, tr=9))),
+            t0 + i * stagger, t1, fin=0.4, fout=0.35, rise=16, pop=0.12, sfx='pop' if sfx else None, sfx_gain=0.7)
 
-def icon_house(d, cx, cy, r, col):
-    d.polygon([(cx - r * .55, cy - r * .02), (cx, cy - r * .5), (cx + r * .55, cy - r * .02)], fill=col)
-    d.rectangle((cx - r * .38, cy - r * .05, cx + r * .38, cy + r * .42), fill=col)
-    d.rectangle((cx - r * .1, cy + r * .12, cx + r * .1, cy + r * .42), fill=VINO)
+# ============================== IDEA 1 ==============================
+def idea1():
+    legibility(z0 + 0.6)
+    add(blk(lambda d: dtext(d, W/2, 255, 'CASA EN VENTA', cin(42, 800), WHITE, tr=14)), 0.1, 1.5,
+        fin=0.35, fout=0.25, rise=14, sfx='whoosh', sfx_gain=0.5)
+    # price counter lands on "285 mil dólares"
+    c0 = tl['a'][0] + 1.45; c1 = c0 + 1.0
+    n = int((c1 - c0) * FPS)
+    for k in range(n):
+        v = int(round(285000 * ease((k + 1) / n) / 1000.0)) * 1000
+        add(blk(lambda d, v=v: dtext(d, W/2, 230, f'US${v:,}', cin(128, 800), WHITE, tr=2)),
+            c0 + k / FPS, c0 + (k + 1) / FPS, fin=0, fout=0, rise=0)
+    SFX.append((c0, 'count', 0.7))
+    add(blk(lambda d: dtext(d, W/2, 230, 'US$285,000', cin(128, 800), WHITE, tr=2)), c1, tl['c'][1] - 0.1,
+        fin=0, fout=0.35, rise=0, pop=0.06, sfx='pop')
+    q0 = tl['c'][0] - 0.2
+    add(blk(lambda d: dtext(d, W/2, 400, 'aprox. Q2,200,000', scr(80), BEIGE)), q0, tl['c'][1] - 0.1,
+        fin=0.4, fout=0.35, rise=12, sfx='whoosh', sfx_gain=0.4)
+    # location pin
+    def _pin(d):
+        x, y = 96, 300
+        d.ellipse((x, y, x + 64, y + 64), fill=VINO); d.polygon([(x + 6, y + 44), (x + 58, y + 44), (x + 32, y + 92)], fill=VINO)
+        d.ellipse((x + 18, y + 18, x + 46, y + 46), fill=WHITE)
+        d.text((x + 86, y - 18), 'Aquí en', font=scr(60), fill=BEIGE)
+        dtext(d, x + 86, y + 44, 'SAN MIGUEL DUEÑAS', cin(50, 800), WHITE, tr=3, center=False)
+    add(blk(_pin), tl['d'][0] + 0.35, tl['d'][1] - 0.05, fin=0.4, fout=0.3, rise=0, dx=-70, sfx='whoosh', sfx_gain=0.6)
+    label('PORTAL DE LAS ROSAS 2', None, t0=tl['e'][0] + 0.1, t1=tl['e'][1] - 0.1)
+    add(blk(lambda d: d.text((96, 418), 'ubicación privilegiada', font=scr(58), fill=BEIGE)),
+        tl['e'][0] + 0.5, tl['e'][1] - 0.1, fin=0.35, fout=0.3, rise=10)
+    numbers_block([('8 × 15 m', 'DE TERRENO'), ('188 m²', 'DE CONSTRUCCIÓN')], tl['f'][0] + 0.3, tl['f2'][1] - 0.15)
+    for sid, w, s in [('h', 'HABITACIÓN', None), ('j', 'BAÑO', 'privado'), ('k', 'JARDÍN', None),
+                      ('l', 'CORREDOR', 'tipo español'), ('n', 'SALA Y COMEDOR', None), ('o', 'COCINA', None),
+                      ('p', 'LAVANDERÍA', None), ('t', 'TERRAZA', None), ('u', 'HABITACIÓN', 'principal'),
+                      ('v', 'BAÑO', 'privado')]:
+        label(w, s, t0=tl[sid][0] + 0.12, t1=tl[sid][1] - 0.08)
+    captions(tl, VOICE, SUBS, 'kinetic')
+    closing(z0 + 0.6, TOTAL, price_dur=3.2, logo_style='draw')
 
-def pill(bold, ital, y, x_center=W / 2, icon=icon_house):
-    L = canvas(); d = ImageDraw.Draw(L)
-    fb = mont(34, 700); fi = cormi(38, 600)
-    wb = tw(bold, fb, 3); wi = tw(ital, fi)
-    inner = max(wb, wi); ic = 78
-    w = inner + ic + 70; h = 128
-    x0 = x_center - w / 2
-    d.rounded_rectangle((x0, y, x0 + w, y + h), radius=h / 2, fill=VINO + (235,), outline=BEIGE + (200,), width=2)
-    cx, cy = x0 + 22 + ic / 2, y + h / 2
-    d.ellipse((cx - ic / 2, cy - ic / 2, cx + ic / 2, cy + ic / 2), fill=BEIGE)
-    icon(d, cx, cy, ic * 0.62, VINO)
-    tx = x0 + 22 + ic + 22
-    dtext(d, tx, y + 20, bold, fb, WHITE, tr=3, center=False)
-    dtext(d, tx, y + 64, ital, fi, BEIGE, center=False)
-    return shadowed(L, 12, 120, 5)
+# ============================== IDEA 2 ==============================
+def idea2():
+    legibility(z0 + 0.6, bottom=(940, 1460, 1180, 0.34))
+    add(blk(lambda d: (dtext(d, W/2, 250, 'CASA EN VENTA', cin(40, 800), WHITE, tr=14),
+                       dtext(d, W/2, 300, 'San Miguel Dueñas', scr(104), BEIGE))), 0.1, tl['b'][0] - 0.05,
+        fin=0.45, fout=0.3, rise=16, sfx='whoosh', sfx_gain=0.5)
+    numbers_block([('8 × 15 m', 'DE TERRENO'), ('188 m²', 'DE CONSTRUCCIÓN')], tl['f'][0] + 0.3, tl['f'][1] - 0.15)
+    def teaser(t0, t1, line1, line2=None, sfx=True):
+        def _d(d):
+            dtext(d, W/2, 515, 'pero espera…', scr(124), WHITE)
+            dtext(d, W/2, 690, line1, cin(66, 800), WHITE, tr=4)
+            if line2: dtext(d, W/2, 776, line2, cin(66, 800), WHITE, tr=4)
+        add(blk(_d, 12, 225), t0, t1, fin=0.35, fout=0.3, rise=20, pop=0.1, sfx='whoosh' if sfx else None)
+    teaser(tl['j'][0] + 0.15, tl['j'][1] - 0.05, 'AÚN FALTA', 'LO MEJOR')
+    teaser(tl['q'][0] + 0.1, tl['r'][1] - 0.1, 'SUBAMOS A', 'LA TERRAZA')
+    teaser(tl['x'][0] + 0.1, tl['x'][1] - 0.05, '¿TE IMAGINAS', 'VIVIENDO AQUÍ?', sfx=False)   # emotional: no sound
+    # comment keyword bubble while Dani says "contáctanos"
+    def _bubble(d):
+        x0, y0, w, h = 150, 690, 780, 150
+        d.rounded_rectangle((x0, y0, x0 + w, y0 + h), radius=40, fill=WHITE + (250,))
+        d.ellipse((x0 + 22, y0 + 25, x0 + 122, y0 + 125), fill=VINO)
+        iso = Image.open(os.path.join(LOGO, 't2.png')).convert('RGBA').crop((86, 88, 388, 388)).resize((70, 70), Image.LANCZOS)
+        L2 = d._image; L2.alpha_composite(iso, (x0 + 37, y0 + 40))
+        d.text((x0 + 148, y0 + 22), HANDLE, font=cin(24, 700), fill=(120, 90, 80))
+        dtext(d, x0 + 148, y0 + 62, 'ESCRÍBENOS “CASA”', cin(46, 900), VINO, tr=1, center=False)
+    t_ct = tl['y'][0] + 2.6
+    add(blk(_bubble, 14, 140), t_ct, tl['y'][1] + 0.4, fin=0.4, fout=0.3, rise=30, pop=0.15, sfx='pop')
+    captions(tl, VOICE, SUBS, 'stack')
+    closing(z0 + 0.7, TOTAL, price_dur=3.4, logo_style='fade')
 
-layers.append(Layer(pill('PORTAL DE LAS ROSAS 2', 'ubicación privilegiada en la entrada', 300),
-                    tl['d'][0] + 0.5, tl['e'][1] - 0.2, fin=0.45, rise=20))
-layers.append(Layer(data_numbers([('8 × 15 m', 'DE TERRENO'), ('188 m²', 'DE CONSTRUCCIÓN')]),
-                    tl['f'][0] + 0.35, tl['f'][1] - 0.15, rise=22))
-layers.append(Layer(data_italic('3 habitaciones', 'CADA UNA CON BAÑO PRIVADO'), tl['h'][0] + 0.1, tl['j'][1] - 0.1, rise=22))
-layers.append(Layer(pill('SALA  ·  COMEDOR  ·  COCINA', 'área social integrada', 300),
-                    tl['o'][0] + 0.1, tl['o'][1] - 0.15, fin=0.4, rise=20))
-layers.append(Layer(pill('ÁREA DE LAVANDERÍA', 'con salida al jardín', 300),
-                    tl['p'][0] + 0.15, tl['q'][0] + 0.2, fin=0.4, rise=20))
-L = canvas(); d = ImageDraw.Draw(L)
-dtext(d, W / 2, 300, 'Espera a ver', cormi(84, 650), WHITE)
-dtext(d, W / 2, 400, 'LA TERRAZA', mont(54, 800), WHITE, tr=14)
-layers.append(Layer(shadowed(L, 12, 220, 3), tl['r'][0] + 0.15, tl['r'][1] + 0.1, fin=0.45, fout=0.3, rise=18))
-layers.append(Layer(pill('TERRAZA CON VISTA', 'en el segundo nivel', 300),
-                    tl['w'][0] + 0.2, tl['x'][1] - 0.2, fin=0.45, rise=20))
+# ============================== IDEA 3 ==============================
+def idea3():
+    legibility(z0 + 0.6, bottom=(1220, 1670, 1452, 0.62))
+    add(blk(lambda d: (dtext(d, W/2, 245, 'CASA EN VENTA', cin(30, 500), WHITE, tr=16),
+                       dtext(d, W/2, 285, 'San Miguel Dueñas', scr(104), BEIGE))), 0.15, 1.5,
+        fin=0.6, fout=0.35, rise=12, sfx='whoosh', sfx_gain=0.4)
+    p0 = tl['a'][0] + 1.55
+    add(blk(lambda d: (dtext(d, W/2, 240, 'US$285,000', cin(112, 450), WHITE, tr=3),
+                       dtext(d, W/2, 380, 'APROX. Q2,200,000', cin(30, 500), BEIGE, tr=10))), p0, tl['c'][0] - 0.1,
+        fin=0.5, fout=0.35, rise=14, sfx='pop', sfx_gain=0.6)
+    # spoiler cards while Dani says "...quetzales. Acompáñame."
+    t0 = tl['c'][0] + 0.05; t1 = tl['c'][1] + 0.15
+    for i, (sid, at, cx, rot) in enumerate([('w', 1.2, 300, -6), ('o', 0.8, 540, 2), ('f', 1.5, 780, 7)]):
+        add(card(still(sid, at), cx, 500, w=250, rot=rot), t0 + i * 0.18, t1, fin=0.35, fout=0.25, rise=60,
+            pop=0.2, sfx='pop', sfx_gain=0.6)
+    add(blk(lambda d: dtext(d, W/2, 760, 'un adelanto', scr(70), WHITE)), t0 + 0.6, t1, fin=0.35, fout=0.25, rise=8)
+    numbers_block([('8 × 15 m', 'DE TERRENO'), ('188 m²', 'DE CONSTRUCCIÓN')], tl['f'][0] + 0.3, tl['f'][1] - 0.15,
+                  weight=450, size=104, stagger=0.5)
+    # terrace spoiler over the hallway shot
+    g0 = tl['g'][0] + 0.45
+    add(card(still('x', 1.0), 540, 520, w=380, ratio=1.0, rot=-3), g0, tl['g'][1] - 0.05, fin=0.4, fout=0.3,
+        rise=50, pop=0.15, sfx='pop', sfx_gain=0.6)
+    add(blk(lambda d: dtext(d, W/2, 750, 'spoiler: la terraza', scr(74), WHITE), 9, 245), g0 + 0.3, tl['g'][1] - 0.05,
+        fin=0.35, fout=0.3, rise=8)
+    # kitchen + laundry cards over the corridor-to-dining shot
+    m0 = tl['m'][0] + 0.1
+    add(card(still('o', 0.6), 380, 470, w=300, ratio=1.1, rot=-4), m0, tl['n'][0] + 0.3, fin=0.3, fout=0.25,
+        rise=0, dx=-200, sfx='whoosh', sfx_gain=0.5)
+    add(card(still('p', 0.8), 700, 560, w=300, ratio=1.1, rot=5), m0 + 0.2, tl['n'][0] + 0.3, fin=0.3, fout=0.25,
+        rise=0, dx=200, sfx='whoosh', sfx_gain=0.5)
+    for sid, txt in [('k', 'el jardín'), ('o', 'la cocina'), ('p', 'lavandería'), ('t', 'la terraza'), ('u', 'la principal')]:
+        add(blk(lambda d, txt=txt: d.text((96, 300), txt, font=scr(84), fill=WHITE), 8, 200),
+            tl[sid][0] + 0.2, tl[sid][1] - 0.1, fin=0.45, fout=0.3, rise=10, wipe='l', wdur=0.7, sfx='draw', sfx_gain=0.35)
+    captions(tl, VOICE, SUBS, 'editorial')
+    closing(z0 + 0.8, TOTAL, price_dur=3.4, logo_style='assemble')
 
-# Chunks carried by on-screen data graphics instead of captions
-SKIP = {'8 metros por 15', 'y 188 metros cuadrados', 'de construcción.'}
-# ---------------- Kinetic captions ----------------
-STOP = set('a al de del el en la las los y o con por para sus su mis mi que se nos una uno un te es esta este esa sino no solo ya'.split())
-words_db = json.load(open('transcripts.json'))
-vmap = {v[0]: v for v in VOICE}
-fw_bold = mont(50, 800); fw_ital = cormi(66, 700)
-SPACE = 18; MAXW = 900; CAP_Y = 1300
-def word_style(w):
-    core = re.sub(r'[^\wáéíóúñü-]', '', w.lower())
-    if core in STOP: return w, fw_ital, False
-    return w.upper(), fw_bold, True
-
-for clip, chunks in SUBS.items():
-    _, a, b, anc, off = vmap[clip]
-    base = tl[anc][0] + off - a
-    wd = words_db[clip]['words']
-    for ci, (txt, s0, s1) in enumerate(chunks):
-        if txt in SKIP: continue
-        toks = txt.split()
-        ws = [w for w in wd if s0 - 0.15 <= w[1] < s1 - 0.05]
-        if len(ws) == len(toks):
-            starts = [max(s0, w[1]) for w in ws]
-        else:
-            lens = np.array([len(t) + 2 for t in toks], float)
-            starts = list(s0 + (s1 - 0.3 - s0) * np.concatenate([[0], np.cumsum(lens)[:-1]]) / lens.sum())
-        # layout (wrap)
-        styled = [word_style(t) for t in toks]
-        widths = [tw(t, f) for t, f, _ in styled]
-        lines = [[]]; cur = 0
-        for i, wv in enumerate(widths):
-            if lines[-1] and cur + SPACE + wv > MAXW:
-                lines.append([]); cur = 0
-            cur += (SPACE if lines[-1] else 0) + wv; lines[-1].append(i)
-        y = CAP_Y - (len(lines) - 1) * 40
-        end = s1 + 0.12
-        if ci + 1 < len(chunks): end = min(end, chunks[ci + 1][1])
-        for line in lines:
-            lw = sum(widths[i] for i in line) + SPACE * (len(line) - 1)
-            x = W / 2 - lw / 2
-            for i in line:
-                t, f, bold = styled[i]
-                L = canvas(); d = ImageDraw.Draw(L)
-                yy = y + (0 if bold else -9)
-                d.text((x, yy), t, font=f, fill=WHITE, features=FT)
-                layers.append(Layer(shadowed(L, 5, 215, 2), base + starts[i] - 0.03, base + end,
-                                    fin=0.14, fout=0.12, rise=10))
-                x += widths[i] + SPACE
-            y += 80
-
-# ---------------- Closing (over blurred façade, segment v) ----------------
-v0, v1 = tl['z']
-A0 = v0 + 0.75; A1 = v0 + 3.85          # price phase
-B0 = A1 + 0.1; B1 = TOTAL             # brand phase
-def blk(fn):
-    L = canvas(); d = ImageDraw.Draw(L); fn(d); return shadowed(L, 10, 200, 3)
-layers.append(Layer(blk(lambda d: (dtext(d, W/2, 520, 'CASA EN VENTA', mont(34, 700), WHITE, tr=10),
-                                   dtext(d, W/2, 575, 'SAN MIGUEL DUEÑAS', corm(76, 700), WHITE, tr=3))),
-                    A0, A1, fin=0.6, fout=0.4))
-def _price(d):
-    dtext(d, W/2, 700, 'US$285,000', corm(160, 650), WHITE, tr=2)
-    dtext(d, W/2, 895, 'PORTAL DE LAS ROSAS 2', mont(32, 700), BEIGE, tr=10)
-layers.append(Layer(blk(_price), A0 + 0.35, A1, fin=0.6, fout=0.35, rise=14))
-def _specs(d):
-    y = 1010
-    d.line((W/2 - 60, y, W/2 + 60, y), fill=BEIGE, width=3); y += 40
-    for t in ['188 m² DE CONSTRUCCIÓN', '8 × 15 m DE TERRENO', '3 HABITACIONES CON BAÑO', 'JARDÍN  ·  TERRAZA  ·  PARQUEO']:
-        dtext(d, W/2, y, t, mont(36, 600), WHITE, tr=4); y += 64
-layers.append(Layer(blk(_specs), A0 + 0.8, A1, fin=0.6, fout=0.35, rise=14))
-
-layers.append(Layer(blk(lambda d: dtext(d, W/2, 330, '¿TE IMAGINAS VIVIENDO AQUÍ?', corm(58, 650), WHITE, tr=2)),
-                    B0, B1, fin=0.6, fout=0.01, rise=14))
-logo = Image.open('logo/t3.png').convert('RGBA').crop((51, 48, 450, 418))
-lw = 470; lh = round(logo.height * lw / logo.width); logo = logo.resize((lw, lh), Image.LANCZOS)
-LG = canvas(); LG.alpha_composite(logo, ((W - lw) // 2, 440))
-layers.append(Layer(shadowed(LG, 10, 140, 4), B0 + 0.25, B1, fin=0.8, fout=0.01, rise=0))
-def phone_pill(d, y, num):
-    f = mont(40, 700); w = tw(num, f, 1) + 130; h = 82; x0 = W/2 - w/2
-    d.rounded_rectangle((x0, y, x0 + w, y + h), radius=h/2, fill=VINO + (240,))
-    cx, cy = x0 + 46, y + h/2
-    d.ellipse((cx - 25, cy - 25, cx + 25, cy + 25), fill=WHITE)
-    sf = ImageFont.truetype(SYM, 30); g = '✆'
-    bb = d.textbbox((0, 0), g, font=sf); d.text((cx - (bb[0]+bb[2])/2, cy - (bb[1]+bb[3])/2), g, font=sf, fill=VINO)
-    dtext(d, x0 + 92, y + 16, num, f, WHITE, tr=1, center=False)
-def _contact(d):
-    y = 440 + lh + 50
-    phone_pill(d, y, '+502 5565-4621'); phone_pill(d, y + 102, '+502 5952-8514')
-    y += 230
-    dtext(d, W/2, y, 'AGENDA TU VISITA', mont(38, 800), WHITE, tr=8)
-    y += 76
-    # social row
-    y += 20; handle = '@espacio.inmobiliariogt'; fh = mont(32, 600)
-    total = 3 * 40 + 2 * 12 + 20 + tw(handle, fh); x = W/2 - total/2
-    for kind in 'fit':
-        cx, cy = x + 20, y + 22
-        if kind == 'f':
-            d.ellipse((cx - 19, cy - 19, cx + 19, cy + 19), fill=WHITE)
-            ff = mont(30, 800); d.text((cx - 7, cy - 21), 'f', font=ff, fill=VINO)
-        elif kind == 'i':
-            d.rounded_rectangle((cx - 18, cy - 18, cx + 18, cy + 18), radius=10, outline=WHITE, width=4)
-            d.ellipse((cx - 8, cy - 8, cx + 8, cy + 8), outline=WHITE, width=4)
-            d.ellipse((cx + 8, cy - 13, cx + 13, cy - 8), fill=WHITE)
-        else:
-            sf = ImageFont.truetype(SYM, 40); bb = d.textbbox((0, 0), '♪', font=sf)
-            d.text((cx - (bb[0]+bb[2])/2, cy - (bb[1]+bb[3])/2), '♪', font=sf, fill=WHITE)
-        x += 52
-    d.text((x + 8, y + 2), handle, font=fh, fill=WHITE)
-layers.append(Layer(blk(_contact), B0 + 0.6, B1, fin=0.7, fout=0.01, rise=12))
-
-def frame(t):
-    out = np.zeros((H, W, 4), np.float32)
-    for ly in layers:
-        k, dy = ly.alpha_at(t)
-        if k <= 0: continue
-        y0 = ly.y + dy; h, w = ly.a.shape[:2]
-        y1 = min(H, y0 + h); hh = y1 - y0
-        if hh <= 0: continue
-        reg = out[y0:y1, ly.x:ly.x + w]
-        a = ly.a[:hh] * k
-        ra = reg[..., 3:4]
-        na = a + ra * (1 - a)
-        rgb = (ly.rgb[:hh] * a + reg[..., :3] * ra * (1 - a)) / np.maximum(na, 1e-6)
-        reg[..., :3] = rgb; reg[..., 3:4] = na
-    return (out * 255 + 0.5).astype(np.uint8)
+{1: idea1, 2: idea2, 3: idea3}[IDEA]()
 
 if __name__ == '__main__':
     import sys
-    for t in map(float, sys.argv[1:]):
-        Image.fromarray(frame(t), 'RGBA').save(f'st/ov_{t}.png')
-    print(len(layers), 'layers')
+    print(len(LAYERS), 'layers', len(SFX), 'sfx')
