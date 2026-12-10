@@ -1,7 +1,8 @@
 # Voice cleanup + original score + one sound effect per animated element + ducking + loudness (-14 LUFS).
 import subprocess, numpy as np, wave, os, json
 from edl import VOICE, SEGS, timeline, IDEA
-NOMUSIC = IDEA == 5   # final cut: no music, only the shots' own background sound + effects
+NOMUSIC = IDEA in (5, 6)   # final cuts: no music
+CLEAN = IDEA == 6          # only Dani's voice + effects: no location sound, voice denoised by RNNoise
 import overlay
 from common import SFX
 SR = 48000
@@ -10,9 +11,14 @@ tl, TOTAL = timeline(); TOTAL = round(TOTAL, 3)
 rng = np.random.default_rng(11)
 def run(c): subprocess.run(c, check=True)
 
-VCHAIN = ("highpass=f=85,lowpass=f=14000,afftdn=nr=12:nf=-38:tn=1,"
+RNN = os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', 'models', 'bd.rnnn')
+VCHAIN = (("highpass=f=85,lowpass=f=14000,arnndn=m='" + RNN + "':mix=1,afftdn=nr=10:nf=-45,") if CLEAN else
+          "highpass=f=85,lowpass=f=14000,afftdn=nr=12:nf=-38:tn=1,")
+VCHAIN += (
           "equalizer=f=220:t=q:w=1.1:g=-2.5,equalizer=f=3200:t=q:w=1.3:g=2.5,equalizer=f=9000:t=h:w=0.7:g=1.0,"
           "acompressor=threshold=-24dB:ratio=3:attack=8:release=160:makeup=4dB,loudnorm=I=-16:TP=-2:LRA=7")
+if CLEAN:   # gate after levelling: silences the room between Dani's phrases
+    VCHAIN += ",agate=threshold=0.02:ratio=8:attack=3:release=150:range=0.03"
 def load(p):
     with wave.open(p) as w:
         x = np.frombuffer(w.readframes(w.getnframes()), '<i2').astype(np.float32) / 32768
@@ -74,7 +80,9 @@ for i, (t, kind, gain) in enumerate(sorted(SFX)):
     fx[0, s:e] += y[:e - s] * np.sqrt((1 - pan) / 2) * 1.41; fx[1, s:e] += y[:e - s] * np.sqrt((1 + pan) / 2) * 1.41
 savewav(f'{A}/fx.wav', fx)
 
-if NOMUSIC:
+if CLEAN:
+    savewav(f'{A}/music_raw.wav', np.zeros((2, N), np.float32))   # no bed at all
+elif NOMUSIC:
     # Background sound: each B-roll shot keeps its own location audio (voice clips already carry theirs).
     amb = np.zeros((2, N), np.float32)
     for sg in SEGS:

@@ -93,7 +93,7 @@ def build(idea):
         patch(segs, 'x', dur=1.7)
         patch(segs, 'y', xf=0.25)
         patch(segs, 'z', dur=7.2)
-    elif idea in (2, 4, 5):
+    elif idea in (2, 4, 5, 6):
         # "Pero espera…" beats: longer B-roll pauses carry the on-screen teasers; punch-ins on Dani.
         patch(segs, 'a', punch=1.55)
         patch(segs, 'i', punch=2.3)
@@ -111,7 +111,7 @@ def build(idea):
         patch(segs, 'w', dur=2.9)
         patch(segs, 'z', dur=7.8, xf=0.8)
         voice = [(c, a, o + {'d': 0.25, 'g': 0.35}.get(a, 0.0)) for c, a, o in voice]
-    if idea == 5:
+    if idea in (5, 6):
         # Final cut (chosen: combination video) — drop the repeated stairs shot (feet climbing), keep the reveal.
         segs[:] = [x for x in segs if x['id'] != 'r']
         patch(segs, 'q', dur=2.1)

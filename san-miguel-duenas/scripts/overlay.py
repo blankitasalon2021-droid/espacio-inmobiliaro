@@ -197,7 +197,7 @@ def idea5():
     captions(tl, VOICE, SUBS, 'stack', skip_clips={'IMG_2409'})
     closing(z0 + 0.7, TOTAL, price_dur=3.4, logo_style='draw')
 
-{1: idea1, 2: idea2, 3: idea3, 4: idea4, 5: idea5}[IDEA]()
+{1: idea1, 2: idea2, 3: idea3, 4: idea4, 5: idea5, 6: idea5}[IDEA]()
 
 if __name__ == '__main__':
     import sys

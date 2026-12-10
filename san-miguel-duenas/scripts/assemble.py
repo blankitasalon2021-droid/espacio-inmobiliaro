@@ -28,7 +28,7 @@ fc.append(f"[{ov}:v]settb=1/{FPS},setpts=PTS-STARTPTS[ovl]")
 fc.append(f"{cur}[ovl]overlay=0:0:format=auto:shortest=0,fade=t=out:st={TOTAL - 0.4:.3f}:d=0.4,format=yuv420p[vout]")
 cmd = ['ffmpeg', '-v', 'error', '-y'] + inputs + [
     '-filter_complex', ';'.join(fc), '-map', '[vout]', '-map', f'{au}:a',
-    '-c:v', 'libx264', '-profile:v', 'high', '-level', '4.2', '-preset', 'slow', '-crf', '19', '-maxrate', '9M', '-bufsize', '18M',
+    '-c:v', 'libx264', '-profile:v', 'high', '-level', '4.2', '-preset', 'slow', '-crf', '17' if IDEA == 6 else '19', '-maxrate', '14M' if IDEA == 6 else '9M', '-bufsize', '28M' if IDEA == 6 else '18M',
     '-pix_fmt', 'yuv420p', '-r', str(FPS), '-g', '60', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
     '-c:a', 'aac', '-b:a', '320k', '-ar', '48000', '-movflags', '+faststart', '-frames:v', str(NF), OUT]
 p = subprocess.Popen(cmd, stdin=subprocess.PIPE)

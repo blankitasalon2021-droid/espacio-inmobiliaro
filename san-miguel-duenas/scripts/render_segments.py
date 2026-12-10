@@ -4,6 +4,7 @@
 import subprocess, numpy as np, os, sys, math, hashlib, json
 from concurrent.futures import ThreadPoolExecutor
 from edl import SEGS, FPS, IDEA
+PREMIUM = IDEA == 6   # cinema-camera look: cleaner noise, filmic tone, adaptive sharpening
 W, H = 1080, 1920
 os.makedirs('cache', exist_ok=True); os.makedirs(f'seg/{IDEA}', exist_ok=True)
 _stats = {}
@@ -29,6 +30,7 @@ def grade(src):
 def render(s):
     key = {k: s.get(k) for k in ('src', 'ss', 'dur', 'speed', 'freeze', 'closing', 'punch')}
     key['ss'] = round(key['ss'], 3)
+    if PREMIUM: key['look'] = 'premium1'
     h = hashlib.md5(json.dumps(key, sort_keys=True).encode()).hexdigest()[:12]
     out = f"cache/{h}.mp4"
     link = f"seg/{IDEA}/{s['id']}.mp4"
@@ -50,12 +52,18 @@ def render(s):
         p0 = s['punch']
         z = f"(1+0.12*(1-pow(1-min(max((t-{p0})/0.3,0),1),3)))"
         vf += f"scale=w='trunc({W}*{z}/2)*2':h='trunc({H}*{z}/2)*2':eval=frame:flags=bicubic,crop={W}:{H},"
-    vf += "hqdn3d=1:1:2:2,unsharp=5:5:0.4:5:5:0," + grade(s['src'])
+    if PREMIUM:
+        vf += ("hqdn3d=2:1.5:4:4," + grade(s['src']) +
+               "curves=master='0/0.012 0.12/0.10 0.35/0.34 0.65/0.68 0.9/0.92 1/0.985',"
+               "colorbalance=rs=-0.02:bs=0.025:rh=0.025:bh=-0.02,vibrance=intensity=0.16,"
+               "cas=strength=0.6,")
+    else:
+        vf += "hqdn3d=1:1:2:2,unsharp=5:5:0.4:5:5:0," + grade(s['src'])
     if s.get('closing'):
         vf += "gblur=sigma=18,eq=brightness=-0.03:saturation=1.05,"
     vf += "format=yuv420p"
     cmd = ['ffmpeg', '-v', 'error', '-y', '-ss', str(s['ss']), '-t', f'{srcdur:.3f}', '-i', f"norm/{s['src']}.mov",
-           '-vf', vf, '-frames:v', str(nfr), '-an', '-c:v', 'libx264', '-crf', '12', '-preset', 'medium',
+           '-vf', vf, '-frames:v', str(nfr), '-an', '-c:v', 'libx264', '-crf', '10' if PREMIUM else '12', '-preset', 'medium',
            '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', out + '.tmp.mp4']
     subprocess.run(cmd, check=True); os.replace(out + '.tmp.mp4', out)
     return s['id'], 'rendered'
