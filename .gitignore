@@ -1,2 +1,7 @@
 *.mp4
 *.mov
+# Videos de referencia de terceros y sus fotogramas (no se suben)
+analisis_referencias/*.mov
+analisis_referencias/*/fotogramas/
+analisis_referencias/*/cortes/
+analisis_referencias/*/hoja_*.jpg

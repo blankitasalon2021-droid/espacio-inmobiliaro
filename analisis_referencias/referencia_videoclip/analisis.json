@@ -1,0 +1,79 @@
+{
+  "metadatos": {
+    "archivo": "/home/user/espacio-inmobiliaro/analisis_referencias/referencia_videoclip.mov",
+    "duracion_s": 56.3,
+    "ancho": 416,
+    "alto": 816,
+    "orientacion": "vertical",
+    "fps": 60.0,
+    "tiene_audio": true,
+    "codec_video": "h264"
+  },
+  "ritmo": {
+    "cortes": [
+      0.42,
+      1.82,
+      4.52,
+      5.87,
+      7.19,
+      8.72,
+      10.92,
+      14.65,
+      18.16,
+      19.19,
+      20.22,
+      22.16,
+      25.82,
+      26.45,
+      30.09,
+      30.86,
+      33.09,
+      37.02,
+      41.05,
+      44.09,
+      46.76,
+      50.89,
+      56.14
+    ],
+    "n_cortes": 23,
+    "duracion_media_plano_s": 2.35,
+    "plano_mas_largo_s": 5.25,
+    "cortes_por_10s": 4.09
+  },
+  "audio": {
+    "lufs_integrados": -11.9
+  },
+  "habla": {},
+  "transcripcion": null,
+  "aviso_transcripcion": "No se pudo cargar el modelo de transcripción 'small': Task error: File reconstruction error: CAS Client Error: Request middleware error: error sending request for url (https://cas-server.xethub.hf.co/v2/reconstructions/429ffc84492c1122da005d7274fc397bf142fe12066eb7e4612dc25c579db2ea)",
+  "hojas_de_contacto": [
+    "/home/user/espacio-inmobiliaro/analisis_referencias/referencia_videoclip/hoja_01.jpg",
+    "/home/user/espacio-inmobiliaro/analisis_referencias/referencia_videoclip/hoja_02.jpg",
+    "/home/user/espacio-inmobiliaro/analisis_referencias/referencia_videoclip/hoja_03.jpg"
+  ],
+  "fotogramas_de_corte": [
+    "/home/user/espacio-inmobiliaro/analisis_referencias/referencia_videoclip/cortes/corte_00_000.00s.jpg",
+    "/home/user/espacio-inmobiliaro/analisis_referencias/referencia_videoclip/cortes/corte_01_000.42s.jpg",
+    "/home/user/espacio-inmobiliaro/analisis_referencias/referencia_videoclip/cortes/corte_02_001.82s.jpg",
+    "/home/user/espacio-inmobiliaro/analisis_referencias/referencia_videoclip/cortes/corte_03_004.52s.jpg",
+    "/home/user/espacio-inmobiliaro/analisis_referencias/referencia_videoclip/cortes/corte_04_005.87s.jpg",
+    "/home/user/espacio-inmobiliaro/analisis_referencias/referencia_videoclip/cortes/corte_05_007.19s.jpg",
+    "/home/user/espacio-inmobiliaro/analisis_referencias/referencia_videoclip/cortes/corte_06_008.72s.jpg",
+    "/home/user/espacio-inmobiliaro/analisis_referencias/referencia_videoclip/cortes/corte_07_010.92s.jpg",
+    "/home/user/espacio-inmobiliaro/analisis_referencias/referencia_videoclip/cortes/corte_08_014.65s.jpg",
+    "/home/user/espacio-inmobiliaro/analisis_referencias/referencia_videoclip/cortes/corte_09_018.16s.jpg",
+    "/home/user/espacio-inmobiliaro/analisis_referencias/referencia_videoclip/cortes/corte_10_019.19s.jpg",
+    "/home/user/espacio-inmobiliaro/analisis_referencias/referencia_videoclip/cortes/corte_11_020.22s.jpg",
+    "/home/user/espacio-inmobiliaro/analisis_referencias/referencia_videoclip/cortes/corte_12_022.16s.jpg",
+    "/home/user/espacio-inmobiliaro/analisis_referencias/referencia_videoclip/cortes/corte_13_025.82s.jpg",
+    "/home/user/espacio-inmobiliaro/analisis_referencias/referencia_videoclip/cortes/corte_14_026.45s.jpg",
+    "/home/user/espacio-inmobiliaro/analisis_referencias/referencia_videoclip/cortes/corte_15_030.09s.jpg",
+    "/home/user/espacio-inmobiliaro/analisis_referencias/referencia_videoclip/cortes/corte_16_030.86s.jpg",
+    "/home/user/espacio-inmobiliaro/analisis_referencias/referencia_videoclip/cortes/corte_17_033.09s.jpg",
+    "/home/user/espacio-inmobiliaro/analisis_referencias/referencia_videoclip/cortes/corte_18_037.02s.jpg",
+    "/home/user/espacio-inmobiliaro/analisis_referencias/referencia_videoclip/cortes/corte_19_041.05s.jpg",
+    "/home/user/espacio-inmobiliaro/analisis_referencias/referencia_videoclip/cortes/corte_20_044.09s.jpg",
+    "/home/user/espacio-inmobiliaro/analisis_referencias/referencia_videoclip/cortes/corte_21_046.76s.jpg",
+    "/home/user/espacio-inmobiliaro/analisis_referencias/referencia_videoclip/cortes/corte_22_050.89s.jpg"
+  ]
+}
