@@ -4,3 +4,8 @@ Basada en la idea 4 (combinación). Sin música: el fondo es el sonido ambiente 
 
 ### San Miguel Dueñas — versión final v2 (`IDEA=6`)
 Igual que la final. Audio: solo la voz de Dani y los efectos, sin el sonido ambiente. La voz se limpia con RNNoise (`models/bd.rnnn`, de richardpl/arnndn-models) más una compuerta que quita el ruido entre frases. Imagen con look de cámara premium: menos ruido, tono fílmico, vibrance, nitidez adaptativa (CAS) y codificación a mayor bitrate (CRF 17). −14 LUFS.
+
+### San Miguel Dueñas — final v3 (`IDEA=6`)
+- Subtítulos también en el cierre de Dani.
+- La toma de la cocina entra justo cuando Dani dice "cocina" (≈32.1 s); se acortaron las tomas del corredor y la sala, y los cortes posteriores quedan igual.
+- La piel de Dani se ve un poco más clara. Se ajustó solo la cara y las manos: MediaPipe (`models/selfie_multiclass_256x256.tflite`) sigue a Dani en cada toma (`scripts/skin.py`), y una compuerta de color evita tocar paredes, madera o ropa.
