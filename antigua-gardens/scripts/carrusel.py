@@ -45,7 +45,7 @@ INTERIORES = [
      "Tu propio jardín, <em>dentro de casa.</em>",
      "Caminamiento de piedra y luz cálida para las noches."),
     ("habitacion-master", "Dormitorio máster",
-     "2 dormitorios máster <em>con walk-in closet.</em>",
+     "2 dormitorios máster <em>con walk&#8209;in closet.</em>",
      "Techo de dos aguas y salida a balcón."),
     ("habitacion-balcon", "Habitaciones",
      "4 habitaciones, <em>cada una con su baño.</em>",

@@ -1,0 +1,178 @@
+<!doctype html><html><head><meta charset='utf-8'><style>
+@font-face { font-family: Cormorant; src: url('file:///home/user/espacio-inmobiliaro/bellavista/fonts/Cormorant.ttf'); font-weight: 300 700; }
+@font-face { font-family: Cormorant; font-style: italic; src: url('file:///home/user/espacio-inmobiliaro/bellavista/fonts/CormorantItalic.ttf'); font-weight: 300 700; }
+@font-face { font-family: Montserrat; src: url('file:///home/user/espacio-inmobiliaro/bellavista/fonts/Montserrat.ttf'); font-weight: 100 900; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #111; }
+.slide { width: 1080px; height: 1350px; position: relative; overflow: hidden; background: #F6EFE3; color: #2B1A14; font-family: Montserrat; }
+.photo { position: absolute; inset: 0; background-size: cover; background-position: 50% 100%; }
+.logo { background: currentColor; -webkit-mask: var(--src) center/contain no-repeat; mask: var(--src) center/contain no-repeat; }
+.next { position: absolute; right: 64px; color: #661E1A; display: flex; }
+.kicker { font: 600 22px Montserrat; letter-spacing: 6px; text-transform: uppercase; }
+h1, h2 { font-family: Cormorant; font-weight: 500; line-height: 1.02; }
+em { font-style: italic; color: #661E1A; }
+
+/* Portada: texto sobre el techo de la foto */
+.cover .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(246,239,227,.97) 0%, rgba(246,239,227,.95) 33%, rgba(246,239,227,.55) 39%, rgba(246,239,227,0) 46%); }
+.cover .top { position: absolute; top: 72px; left: 64px; right: 64px; }
+.cover .pill { display: inline-block; background: #661E1A; color: #E7D3AF; padding: 14px 26px; border-radius: 40px; }
+.cover h1 { font-size: 96px; margin-top: 30px; }
+.cover .q { display: inline-block; margin-top: 26px; font: 600 30px Montserrat; color: #fff; background: #2B1A14; padding: 14px 24px; border-radius: 14px; }
+.cover .swipe { position: absolute; bottom: 34px; right: 64px; font: 600 26px Montserrat; letter-spacing: 2px; display: flex; gap: 18px; align-items: center; color: #fff;
+  background: rgba(102,30,26,.92); padding: 16px 26px; border-radius: 40px; }
+
+/* Interiores: texto arriba, foto abajo */
+.room .text { position: absolute; top: 0; left: 0; right: 0; height: 445px; padding: 64px 64px 0; }
+.room .kicker { color: #661E1A; }
+.room h2 { font-size: 82px; margin-top: 26px; }
+.room p { font: 400 27px/1.4 Montserrat; color: #6b5a50; margin-top: 22px; }
+.room .photo { top: 445px; }
+.room .next { top: 66px; }
+
+/* Resumen */
+.specs { background: #F6EFE3; padding: 72px 64px; }
+.specs h2 { font-size: 92px; margin-top: 24px; }
+.specs .kicker { color: #661E1A; }
+.specs .next { top: 74px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-top: 48px; }
+.cell { background: #fff; border: 1px solid #e6d9c4; border-radius: 22px; padding: 34px 28px; min-height: 250px; }
+.cell b { display: block; font: 600 46px/1.02 Cormorant; color: #661E1A; }
+.cell span { display: block; font: 500 22px/1.35 Montserrat; color: #6b5a50; margin-top: 12px; }
+.cell.hl { background: #661E1A; border-color: #661E1A; }
+.cell.hl b { color: #E7D3AF; font-size: 62px; }
+.cell.hl span { color: #f3e6d0; }
+.specs .loc { margin-top: 40px; font: 500 25px/1.5 Montserrat; color: #6b5a50; }
+.specs .loc strong { color: #2B1A14; }
+
+/* Cierre */
+.close { background: #661E1A; color: #E7D3AF; text-align: center; }
+.close .photo { height: 470px; bottom: auto; background-position: 50% 78%; }
+.close .fade { position: absolute; left: 0; right: 0; top: 270px; height: 202px; background: linear-gradient(180deg, rgba(102,30,26,0), #661E1A); }
+.close .body { position: absolute; top: 430px; left: 64px; right: 64px; }
+.close .kicker { color: #f3e6d0; }
+.close .price { font: 500 150px/1 Cormorant; color: #fff; margin-top: 20px; }
+.close .price small { font-size: 70px; vertical-align: 46px; margin-right: 6px; color: #E7D3AF; }
+.close .where { font: 500 26px/1.5 Montserrat; color: #f3e6d0; margin-top: 18px; }
+.close .cta { display: inline-block; margin-top: 44px; background: #E7D3AF; color: #661E1A; font: 700 28px Montserrat; letter-spacing: 4px; padding: 24px 46px; border-radius: 60px; }
+.close .phones { font: 600 48px Montserrat; color: #fff; margin-top: 34px; letter-spacing: 1px; }
+.close .phones span { color: #E7D3AF; margin: 0 22px; font-weight: 300; }
+.close .save { font: italic 500 38px Cormorant; color: #f3e6d0; margin-top: 34px; }
+.close .brand { position: absolute; bottom: 64px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.close .brand .tag { font: 500 20px Montserrat; letter-spacing: 2px; color: #e9d7bb; }
+
+.full .shade { position: absolute; inset: 0; }
+.full.claro .shade { background: linear-gradient(180deg, rgba(246,239,227,.96) 0%, rgba(246,239,227,.82) 17%, rgba(246,239,227,0) 33%); }
+.full.oscuro .shade { background: linear-gradient(180deg, rgba(25,14,10,.72) 0%, rgba(25,14,10,.45) 20%, rgba(25,14,10,0) 36%); }
+.full .text { position: absolute; top: 60px; left: 64px; right: 140px; }
+.full .kicker { color: #661E1A; }
+.full h2 { font-size: 70px; margin-top: 18px; }
+.full.oscuro .kicker, .full.oscuro h2, .full.oscuro .next { color: #fff; }
+.full.oscuro h2 em { color: #E7D3AF; }
+.full .next { top: 62px; }
+</style></head><body>
+<section class="slide cover">
+  <div class="photo" style="background-image:url('file:///home/user/espacio-inmobiliaro/antigua-gardens/fotos/sala-cocina.jpg');"></div>
+  <div class="shade"></div>
+  <div class="top">
+    <span class="pill kicker">En venta · Antigua Gardens</span>
+    <h1>4 habitaciones, terraza 360° <em>y vista a los volcanes.</em></h1>
+    <div class="q">¿Cuánto crees que cuesta?</div>
+  </div>
+  <div class="swipe">Desliza y adivina <svg width="54" height="20" viewBox="0 0 54 20"><path d="M0 10h50M42 2l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+</section>
+<section class="slide full claro">
+  <div class="photo" style="background-image:url('file:///home/user/espacio-inmobiliaro/antigua-gardens/fotos/comedor.jpg');"></div>
+  <div class="shade"></div>
+  <div class="text">
+    <div class="kicker">Sala, comedor y cocina</div>
+    <h2>Todo abierto, todo <em>lleno de luz.</em></h2>
+  </div>
+  <div class="next"><svg width="54" height="20" viewBox="0 0 54 20"><path d="M0 10h50M42 2l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+</section>
+<section class="slide full claro">
+  <div class="photo" style="background-image:url('file:///home/user/espacio-inmobiliaro/antigua-gardens/fotos/cocina.jpg');"></div>
+  <div class="shade"></div>
+  <div class="text">
+    <div class="kicker">Cocina equipada</div>
+    <h2>Lista para estrenar <em>desde el primer día.</em></h2>
+  </div>
+  <div class="next"><svg width="54" height="20" viewBox="0 0 54 20"><path d="M0 10h50M42 2l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+</section>
+<section class="slide full claro">
+  <div class="photo" style="background-image:url('file:///home/user/espacio-inmobiliaro/antigua-gardens/fotos/escalera.jpg');"></div>
+  <div class="shade"></div>
+  <div class="text">
+    <div class="kicker">Dos niveles</div>
+    <h2>Una escalera que <em>se ilumina sola.</em></h2>
+  </div>
+  <div class="next"><svg width="54" height="20" viewBox="0 0 54 20"><path d="M0 10h50M42 2l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+</section>
+<section class="slide full claro">
+  <div class="photo" style="background-image:url('file:///home/user/espacio-inmobiliaro/antigua-gardens/fotos/terraza-espanola.jpg');"></div>
+  <div class="shade"></div>
+  <div class="text">
+    <div class="kicker">Terraza española</div>
+    <h2>Vigas, columnas de madera <em>y sobremesa.</em></h2>
+  </div>
+  <div class="next"><svg width="54" height="20" viewBox="0 0 54 20"><path d="M0 10h50M42 2l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+</section>
+<section class="slide full claro">
+  <div class="photo" style="background-image:url('file:///home/user/espacio-inmobiliaro/antigua-gardens/fotos/jardin.jpg');"></div>
+  <div class="shade"></div>
+  <div class="text">
+    <div class="kicker">Áreas verdes</div>
+    <h2>Tu propio jardín, <em>dentro de casa.</em></h2>
+  </div>
+  <div class="next"><svg width="54" height="20" viewBox="0 0 54 20"><path d="M0 10h50M42 2l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+</section>
+<section class="slide full claro">
+  <div class="photo" style="background-image:url('file:///home/user/espacio-inmobiliaro/antigua-gardens/fotos/habitacion-master.jpg');"></div>
+  <div class="shade"></div>
+  <div class="text">
+    <div class="kicker">Dormitorio máster</div>
+    <h2>2 dormitorios máster <em>con walk&#8209;in closet.</em></h2>
+  </div>
+  <div class="next"><svg width="54" height="20" viewBox="0 0 54 20"><path d="M0 10h50M42 2l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+</section>
+<section class="slide full claro">
+  <div class="photo" style="background-image:url('file:///home/user/espacio-inmobiliaro/antigua-gardens/fotos/habitacion-balcon.jpg');"></div>
+  <div class="shade"></div>
+  <div class="text">
+    <div class="kicker">Habitaciones</div>
+    <h2>4 habitaciones, <em>cada una con su baño.</em></h2>
+  </div>
+  <div class="next"><svg width="54" height="20" viewBox="0 0 54 20"><path d="M0 10h50M42 2l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+</section>
+<section class="slide full oscuro">
+  <div class="photo" style="background-image:url('file:///home/user/espacio-inmobiliaro/antigua-gardens/fotos/terraza-caminable.jpg');"></div>
+  <div class="shade"></div>
+  <div class="text">
+    <div class="kicker">Terraza caminable</div>
+    <h2>Vista de <em>360°</em> a los volcanes.</h2>
+  </div>
+  <div class="next"><svg width="54" height="20" viewBox="0 0 54 20"><path d="M0 10h50M42 2l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+</section>
+<section class="slide specs">
+  <div class="kicker">Todo lo que incluye</div>
+  <div class="next"><svg width="54" height="20" viewBox="0 0 54 20"><path d="M0 10h50M42 2l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+  <h2>Exclusividad, amplitud y <em>vistas que enamoran.</em></h2>
+  <div class="grid"><div class="cell hl"><b>275 m²</b><span>de construcción</span></div><div class="cell hl"><b>200 m²</b><span>de terreno (10 × 20 m)</span></div><div class="cell"><b>4 habitaciones</b><span>cada una con baño privado</span></div><div class="cell"><b>2 máster</b><span>con walk-in closet</span></div><div class="cell"><b>Sala, comedor</b><span>y cocina equipada</span></div><div class="cell"><b>Sala familiar</b><span>y baño de visitas</span></div><div class="cell"><b>Balcones</b><span>y terraza española</span></div><div class="cell"><b>Terraza 360°</b><span>caminable, con vista a volcanes</span></div><div class="cell"><b>Garaje</b><span>y excelente luz natural</span></div></div>
+  <div class="loc"><strong>Antigua Gardens</strong> · residencia de dos niveles con
+  arquitectura colonial moderna y detalles en madera.</div>
+</section>
+<section class="slide close">
+  <div class="photo" style="background-image:url('file:///home/user/espacio-inmobiliaro/antigua-gardens/fotos/terraza-caminable.jpg');background-position:50% 30%;"></div>
+  <div class="fade"></div>
+  <div class="body">
+    <div class="kicker">¿Acertaste? · Precio de venta</div>
+    <div class="price"><small>US$</small>397,000</div>
+    <div class="where">Residencia en Antigua Gardens</div>
+    <div class="cta">AGENDA TU VISITA</div>
+    <div class="phones">5952-8514<span>|</span>5565-4621</div>
+    <div class="save">Comenta cuánto le habías calculado.</div>
+  </div>
+  <div class="brand">
+    <div class="logo" style="--src:url(data:image/png;base64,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);width:400px;height:110px;color:#E7D3AF"></div>
+    <div class="tag">Tu próximo hogar comienza con una buena asesoría.</div>
+  </div>
+</section></body></html>
