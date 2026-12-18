@@ -30,7 +30,7 @@ scene_layers += [Layer(blk(lambda d: (dtext(d, W/2, 250, 'Tu nuevo hogar', cormi
 
 # ---------- cierre ----------
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-LX, LYc = 659, 700                                   # centro del cristal del farol
+LX, LYc = 635, 568                                   # centro del cristal del farol
 rd = np.sqrt(((xx - W/2) / W) ** 2 + ((yy - 760) / H) ** 2)
 BG = np.stack([np.clip(82 - 120*rd, 16, 82), np.clip(22 - 30*rd, 4, 22), np.clip(16 - 22*rd, 3, 16)], -1).astype(np.float32)
 gd = np.sqrt((xx - LX) ** 2 + (yy - LYc) ** 2)
@@ -56,8 +56,8 @@ def glow_layer(img, radius=14, strength=0.55):
 
 # farol (logo t2) en dorado
 lan = Image.open('../bellavista/logo/t2.png').convert('RGBA').crop((86, 88, 388, 388))
-lw = 660; lh = round(lan.height * lw / lan.width); lan = lan.resize((lw, lh), Image.LANCZOS)
-LXo, LYo = 470 - lw // 2 + 30, 250          # posición del farol
+lw = 560; lh = round(lan.height * lw / lan.width); lan = lan.resize((lw, lh), Image.LANCZOS)
+LXo, LYo = 470 - lw // 2 + 30, 190          # posición del farol
 M = Image.new('L', (W, H)); M.paste(lan.split()[3], (LXo, LYo))
 LAN_GOLD = glow_layer(gold_fill(M), 12, 0.5)
 LAN_LINE = Image.new('RGBA', (W, H), (244, 230, 205, 0)); LAN_LINE.putalpha(M)
@@ -71,9 +71,9 @@ def ctext(d, y, t, f, tr=0): dtext(d, W/2, y, t, f, 255, tr=tr)
 FF = text_gold(lambda d: ctext(d, 900, 'Felices Fiestas', script(150)))
 FF_sub = blk(lambda d: (dtext(d, W/2, 1110, 'Que la luz de esta Navidad', cormi(50, 500), (240, 228, 210)),
                         dtext(d, W/2, 1170, 'ilumine cada rincón de tu hogar', cormi(50, 500), (240, 228, 210))))
-AN = text_gold(lambda d: (ctext(d, 880, 'Feliz Año Nuevo', script(140)), ctext(d, 1035, '2027', corm(190, 700), tr=4)))
-AN_sub = blk(lambda d: (dtext(d, W/2, 1265, 'y que el nuevo año abra las puertas', cormi(48, 500), (240, 228, 210)),
-                        dtext(d, W/2, 1322, 'de tu nuevo hogar', cormi(48, 500), (240, 228, 210))))
+AN = text_gold(lambda d: (ctext(d, 905, 'Feliz Año Nuevo', script(140)), ctext(d, 1055, '2027', corm(190, 700), tr=4)))
+AN_sub = blk(lambda d: (dtext(d, W/2, 1282, 'y que el nuevo año abra las puertas', cormi(48, 500), (240, 228, 210)),
+                        dtext(d, W/2, 1338, 'de tu nuevo hogar', cormi(48, 500), (240, 228, 210))))
 def footer(d):
     d.line((W/2 - 180, 1440, W/2 + 180, 1440), fill=(206, 160, 90), width=3)
 LINE = Image.new('RGBA', (W, H)); footer(ImageDraw.Draw(LINE))
