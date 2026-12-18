@@ -81,4 +81,28 @@ def score_c():  # "El mejor regalo": vals de caja de música, 90 bpm (3/4), Sol 
     for k in range(int((12 - 4 * bar) / beat)): mx.add(sleigh(.25 if k % 3 == 0 else .12), 4 * bar + k * beat, pan=rng.uniform(-.5, .5))
     mx.save(sys.argv[2], wet=.35, secs=2.8)
 
-{'a': score_a, 'b': score_b, 'c': score_c}[sys.argv[1]]()
+def score_m():  # Marca (no navideña): moderna y cálida, 100 bpm, La mayor
+    mx = Mix(12.0); beat = .6; bar = 4 * beat
+    prog = [(0, [57, 61, 64, 68], 33), (bar, [54, 57, 61, 64], 30), (2 * bar, [50, 54, 57, 61], 38),
+            (3 * bar, [52, 56, 59, 62], 40), (4 * bar, [57, 61, 64, 68], 33)]
+    for i, (t, ch, b) in enumerate(prog):
+        t1 = prog[i + 1][0] if i + 1 < len(prog) else 12
+        for k in range(int(round((t1 - t) / beat))):
+            tt = t + k * beat
+            if tt > 11.4: break
+            for j, m in enumerate(ch): mx.add(epiano(m, beat * .9, .26 if k % 2 == 0 else .18), tt + .012 * j, pan=-.2 + .13 * j)
+            if t >= bar - .01: mx.add(bass(b if k % 2 == 0 else b + 7, beat * .8, .6), tt)
+        mx.add(strings(ch[1:], t1 - t, vel=.22 if t < 2 * bar else .32, att=1.0), t)
+    for k in range(int(round((11.4 - bar) / beat))):
+        tt = bar + k * beat; mx.add(kick(.45), tt)
+        if k % 2: mx.add(clap(.35), tt)
+        mx.add(tick(.12, 7000), tt + beat / 2, pan=.3)
+    mx.add(strings([57, 64, 69], 1.2, vel=.35), 11.0); mx.add(bass(33, 1.0, .5), 11.0)
+    mel = [(2.8, 76), (3.1, 78), (3.4, 81), (4.0, 80), (4.3, 76), (4.6, 78), (4.9, 81),   # pregunta + tarjetas
+           (6.3, 83), (6.65, 85), (7.0, 88), (7.6, 85), (8.2, 83), (9.3, 81), (9.6, 85), (10.2, 88)]
+    for t, m in mel: mx.add(celesta(m, vel=.45), t, pan=.15)
+    for t in (4.25, 4.55, 4.85): mx.add(whoosh(.35, .6), t - .3, pan=rng.uniform(-.4, .4))
+    mx.add(shimmer(1.2, .45), 2.6); mx.add(shimmer(1.2, .5), 8.6); mx.add(shimmer(1.0, .3), 9.6)
+    mx.save(sys.argv[2], wet=.25, secs=2.2)
+
+{'a': score_a, 'b': score_b, 'c': score_c, 'm': score_m}[sys.argv[1]]()

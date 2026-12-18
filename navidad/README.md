@@ -33,3 +33,8 @@ python3 scripts/variante_a_luz.py /tmp/a.mp4
 ffmpeg -i /tmp/a.mp4 -i audio/musica_a.wav -af loudnorm=I=-14:TP=-1 -c:v copy -c:a aac -b:a 192k -shortest Navidad_A.mp4
 ```
 `common.py` y `synth.py` contienen las utilidades gráficas e instrumentos compartidos.
+
+## Pieza de marca (no navideña) — "¿Buscas tu lugar en Antigua Guatemala?"
+Arco de Santa Catalina y Volcán de Agua dibujados en trazos, servicios (Compra/Venta/Renta), valores
+(confianza, claridad, acompañamiento personalizado) y llamado a la acción "Escríbenos hoy".
+`scripts/marca_antigua.py` + `scripts/musica_variantes.py m` (música moderna, 100 bpm).
