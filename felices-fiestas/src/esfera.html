@@ -91,6 +91,10 @@ main{position:fixed;inset:0;display:grid;place-items:center;align-content:center
   </article>
 </div>
 <script>
+const SONG={beat:.27,bar:6,style:"arp",melInst:"bell",melVol:.09,accInst:"harp",chime:[81,85,88,93],
+ mel:[[76,1],[81,1],[85,1],[83,2],[81,1],[80,1],[81,1],[83,1],[76,3],[78,1],[81,1],[85,1],[86,2],[85,1],[83,3],[80,3],
+ [81,1],[85,1],[88,1],[86,2],[85,1],[83,1],[81,1],[80,1],[78,3],[76,1],[78,1],[80,1],[81,2],[83,1],[81,6]],
+ chords:[[57],[52],[50],[52],[57],[50],[52],[57]]};
 /*COMMON_JS*/
 {
 const $=id=>document.getElementById(id),body=document.body,NS="http://www.w3.org/2000/svg";
@@ -111,7 +115,7 @@ const cv=$("sky"),cx=cv.getContext("2d");let W,H,P=[];
 const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=cv.width=innerWidth*d;H=cv.height=innerHeight*d};size();addEventListener("resize",size);
 for(let i=0;i<60;i++)P.push({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.5,v:Math.random()*.0008+.0004,g:Math.random()<.4});
 const tick=()=>{cx.clearRect(0,0,W,H);for(const p of P){p.y+=p.v;if(p.y>1)p.y=0;cx.beginPath();cx.arc(p.x*W,p.y*H,p.r*(W/innerWidth),0,6.28);cx.fillStyle=p.g?"rgba(232,200,140,.7)":"rgba(255,250,240,.5)";cx.fill()}if(!EF.still)requestAnimationFrame(tick)};tick();
-const shake=()=>{if(body.classList.contains("shake"))return;EF.startAudio(3);EF.chime([81,86,90,93]);body.classList.add("shake");
+const shake=()=>{if(body.classList.contains("shake"))return;EF.startAudio(3);EF.chime([76,81,85,88]);body.classList.add("shake");
  setTimeout(swirl,200);setTimeout(swirl,700);
  setTimeout(()=>{body.classList.add("lit");EF.chime()},1600);
  setTimeout(()=>{body.classList.add("show");document.querySelectorAll(".note>*").forEach((e,i)=>e.style.transitionDelay=(1.4+i*.7)+"s")},6200)};
