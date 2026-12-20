@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magia navideña · Felices Fiestas</title>
+<meta name="claude:search" content="Tarjeta navideña animada estilo video cinematográfico: un sobre de terciopelo rojo con sello dorado se ilumina con estelas de luz, aparece la marca dentro de un círculo dorado con el texto Felices Fiestas y próspero 2027, y termina en una carta con marco dorado, moños rojos y un mensaje de agradecimiento firmado. Rojo, dorado y crema, con música y destellos.">
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/*COMMON_CSS*/
+body{background:#1a0306;display:grid;place-items:center}
+#stage{position:relative;width:calc(var(--u)*100);height:calc(var(--u)*177.78);overflow:hidden;background:#2a0508}
+.scene{position:absolute;inset:0;opacity:0;transition:opacity 1.2s}
+.scene.on{opacity:1}
+.bg{position:absolute;inset:0;background:center/cover no-repeat}
+#s1 .bg{background-image:url(sobre.jpg);transform:scale(1.02);transition:transform 9s linear}
+#s1.on .bg{transform:scale(1.14)}
+#s2 .bg{background-image:url(fondo.jpg);transform:scale(1.08);transition:transform 9s ease-out}
+#s2.on .bg{transform:scale(1)}
+#s3 .bg{background-image:url(carta.jpg)}
+/* sello con farol */
+#seal{position:absolute;left:49.6%;top:52.8%;width:calc(var(--u)*21);aspect-ratio:1;transform:translate(-50%,-50%)}
+#seal i{position:absolute;inset:22%;background:#8a6420;-webkit-mask:var(--lantern) center/contain no-repeat;mask:var(--lantern) center/contain no-repeat;opacity:.85;filter:drop-shadow(0 1px 0 rgba(255,240,200,.6))}
+#seal b{position:absolute;inset:-60%;border-radius:50%;background:radial-gradient(circle,rgba(255,236,170,.95) 0 10%,rgba(255,200,90,.5) 28%,transparent 62%);opacity:0;transform:scale(.4);transition:opacity 1.4s,transform 1.6s;mix-blend-mode:screen}
+.glow #seal b{opacity:1;transform:scale(1);animation:pul 1.4s ease-in-out infinite}
+@keyframes pul{50%{transform:scale(1.12)}}
+/* escena 2 */
+#medal{position:absolute;left:50%;top:41%;width:calc(var(--u)*58);aspect-ratio:1;transform:translate(-50%,-50%) scale(.5);opacity:0;transition:transform 1.8s cubic-bezier(.2,.9,.25,1.15),opacity 1s}
+#s2.in #medal{transform:translate(-50%,-50%) scale(1);opacity:1}
+#medal .ring{position:absolute;inset:-4%;border-radius:50%;background:conic-gradient(from 0deg,#8a6420,#f9e6ad,#b98a35,#fff3c9,#8a6420,#e8c879,#8a6420);animation:spin 8s linear infinite;box-shadow:0 0 calc(var(--u)*9) rgba(255,200,100,.55)}
+@keyframes spin{to{transform:rotate(1turn)}}
+#medal .disc{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fffdf7,#f3e9d6 70%,#e2d0ad);box-shadow:inset 0 0 calc(var(--u)*4) rgba(150,110,40,.35)}
+#medal .logo{position:absolute;inset:17% 15%;background:var(--wine);-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat}
+.title{position:absolute;left:0;right:0;top:69%;text-align:center}
+.title h1{margin:0;font:600 calc(var(--u)*9.4)/1.05 Cinzel,serif;letter-spacing:.04em;background:linear-gradient(#fff6d8,#f0cf82 45%,#b8873a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 calc(var(--u)*.4) calc(var(--u)*1.6) rgba(0,0,0,.65));opacity:0;letter-spacing:.5em;transition:opacity 1.6s,letter-spacing 2.2s cubic-bezier(.2,.8,.2,1)}
+.title p{margin:calc(var(--u)*1.6) 0 0;font:italic 500 calc(var(--u)*6)/1.1 "Cormorant Garamond",serif;color:#f7e6bf;text-shadow:0 2px 10px rgba(0,0,0,.7);opacity:0;transition:opacity 1.4s .9s}
+#s2.txt .title h1{opacity:1;letter-spacing:.04em}
+#s2.txt .title p{opacity:1}
+/* escena 3: carta */
+.letter{position:absolute;left:15%;right:15%;top:19.5%;bottom:11%;display:flex;flex-direction:column;align-items:center;text-align:center;color:#5e0f14}
+.letter h2{margin:0;font:400 calc(var(--u)*9.6)/1.05 "Pinyon Script",cursive;color:#8a1a20;clip-path:inset(0 100% 0 0);transition:clip-path 2.4s cubic-bezier(.4,0,.2,1)}
+#s3.in .letter h2{clip-path:inset(0 -5% 0 0)}
+.letter .ln{margin:0;font:500 calc(var(--u)*3.65)/1.6 Cinzel,serif;color:#6b1a1f;letter-spacing:.6em;opacity:0;filter:blur(3px);transition:letter-spacing 1.8s cubic-bezier(.2,.8,.2,1),opacity 1.4s,filter 1.4s}
+.letter .ln.on{letter-spacing:.06em;opacity:1;filter:none}
+.letter .gap{height:calc(var(--u)*3.4)}
+.letter .sig{margin-top:auto;opacity:0;transition:opacity 1.6s}
+.letter .sig.on{opacity:1}
+.letter .sig p{margin:0;font:italic 500 calc(var(--u)*4.6)/1.2 "Cormorant Garamond",serif}
+.letter .sig .who{font:400 calc(var(--u)*6)/1.25 "Pinyon Script",cursive;color:#8a1a20}
+.letter .brand{width:calc(var(--u)*26);aspect-ratio:360/334;margin-top:calc(var(--u)*2);background:#8a1a20;-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat;opacity:0;transform:scale(.6);transition:opacity 1.2s,transform 1.4s cubic-bezier(.2,.9,.25,1.3)}
+.letter .brand.on{opacity:1;transform:none}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fffbe8,#ffe3a0 35%,#e9b358 70%,#a8641c);opacity:0;pointer-events:none;transition:opacity .7s}
+#flash.on{opacity:1;transition:opacity .45s}
+#veil{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.4s}
+#veil.on{opacity:1}
+#start{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);min-height:48px;padding:0 calc(var(--u)*7);border-radius:40px;border:1px solid rgba(255,225,160,.7);background:rgba(60,5,10,.55);backdrop-filter:blur(4px);color:#fbe7b5;font:600 calc(max(13px,var(--u)*3.4)) Montserrat,sans-serif;letter-spacing:.14em;white-space:nowrap}
+#start.hide,.auto #start{display:none}
+#start.again{bottom:3%}
+#forname{position:absolute;left:0;right:0;top:12%;text-align:center;font:400 calc(var(--u)*9)/1.1 "Pinyon Script",cursive;color:#fbe7b5;text-shadow:0 2px 14px rgba(0,0,0,.8);transition:opacity .8s}
+.playing #forname{opacity:0}
+#forname small{display:block;font:600 calc(var(--u)*2.8)/1 Montserrat,sans-serif;letter-spacing:.3em;color:#f0cf82;margin-bottom:calc(var(--u)*1.5)}
+</style>
+</head>
+<body>
+<button id="snd" aria-label="Activar o silenciar la música" hidden></button>
+<div id="stage">
+  <section class="scene on" id="s1"><div class="bg"><div id="seal"><b></b><i></i></div></div></section>
+  <section class="scene" id="s2"><div class="bg"></div>
+    <div id="medal"><span class="ring"></span><span class="disc"></span><span class="logo" role="img" aria-label="Espacio Inmobiliario"></span></div>
+    <div class="title"><h1>Felices Fiestas</h1><p>y un próspero 2027</p></div>
+  </section>
+  <section class="scene" id="s3"><div class="bg"></div>
+    <div class="letter">
+      <h2 data-name="{n}">Queridos clientes</h2>
+      <div class="gap"></div>
+      <p class="ln">CERRAMOS EL AÑO</p><p class="ln">CON EL CORAZÓN LLENO</p><p class="ln">DE GRATITUD POR CADA</p><p class="ln">FAMILIA QUE NOS ABRIÓ</p><p class="ln">LAS PUERTAS DE SU HOGAR.</p>
+      <div class="gap"></div>
+      <p class="ln">QUE ESTE 2027 LLEGUE</p><p class="ln">CARGADO DE AMOR, SALUD,</p><p class="ln">ABUNDANCIA Y</p><p class="ln">NUEVOS COMIENZOS.</p>
+      <div class="sig"><p>Con cariño,</p><p class="who">Blanca, Dani y todo el equipo</p></div>
+      <div class="brand" role="img" aria-label="Espacio Inmobiliario"></div>
+    </div>
+  </section>
+  <canvas id="fx"></canvas>
+  <div id="flash"></div>
+  <div id="veil"></div>
+  <div id="forname" data-name="{n}" hidden></div>
+  <button id="start">TOCA PARA ABRIR</button>
+</div>
+<script>
+const SONG={beat:.5,bar:4,style:"pad",melInst:"bell",melVol:.085,accInst:"harp",chime:[84,88,91,96],
+ mel:[[67,1],[72,1],[76,1],[79,1],[77,2],[76,1],[74,1],[72,1],[74,1],[76,1],[72,1],[74,4],
+ [69,1],[72,1],[77,1],[81,1],[79,2],[77,1],[76,1],[74,1],[76,1],[77,1],[74,1],[72,4]],
+ chords:[[48],[53],[57,1],[55],[53],[48],[55],[48]]};
+/*COMMON_JS*/
+{
+const $=id=>document.getElementById(id),body=document.body,st=$("stage");
+const fit=()=>{const u=Math.min(innerWidth/100,innerHeight/177.78);document.documentElement.style.setProperty("--u",u+"px");size()};
+// nombre en la portada
+if(EF.name){const f=$("forname");f.hidden=false;f.innerHTML="<small>UN DETALLE PARA</small>";f.append(EF.name);$("s3").querySelector("h2").textContent=EF.name}
+/* ---------- efectos de luz ---------- */
+const cv=$("fx"),cx=cv.getContext("2d");let W,H,D=1;
+function size(){D=Math.min(devicePixelRatio||1,2);W=cv.width=st.clientWidth*D;H=cv.height=st.clientHeight*D}
+addEventListener("resize",fit);fit();
+let comets=[],dust=[],sparks=[],rays=null,T0=0;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+for(let i=0;i<70;i++)dust.push({x:Math.random(),y:Math.random(),r:rnd(.4,1.6),p:rnd(0,6),v:rnd(.00015,.0005)});
+// cometa: sigue una curva param(t) dejando estela
+const comet=(path,dur,hue=0,w=1)=>comets.push({path,dur,t0:performance.now(),hue,w,trail:[]});
+const swirl=(cx0,cy0,r0,r1,turns,ph=0)=>k=>{const a=ph+k*turns*6.283,r=r0+(r1-r0)*k;return[cx0+Math.cos(a)*r,cy0+Math.sin(a)*r*.55]};
+const orbit=(cx0,cy0,rx,ry,ph=0,turns=1.2)=>k=>{const a=ph+k*turns*6.283;return[cx0+Math.cos(a)*rx,cy0+Math.sin(a)*ry]};
+const burst=(x,y,n=90,sp=1,col=[255,220,150])=>{for(let i=0;i<n;i++){const a=rnd(0,6.283),s=rnd(.3,1)*sp*W*.012;sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,a:1,r:rnd(.6,2)*D,col})}};
+const draw=now=>{
+ cx.clearRect(0,0,W,H);cx.globalCompositeOperation="lighter";
+ for(const d of dust){d.y-=d.v;if(d.y<0)d.y=1;const a=.35+.35*Math.sin(now/600+d.p);cx.fillStyle=`rgba(255,215,140,${a})`;cx.beginPath();cx.arc(d.x*W,d.y*H,d.r*D,0,6.283);cx.fill()}
+ comets=comets.filter(c=>{const k=(now-c.t0)/c.dur;if(k<1){const [x,y]=c.path(k);c.trail.push([x*W,y*H])}if(c.trail.length>46||k>=1)c.trail.shift();
+  const tr=c.trail;for(let i=1;i<tr.length;i++){const f=i/tr.length;cx.strokeStyle=c.hue?`rgba(140,230,190,${f*.55})`:`rgba(255,${190+40*f},${90+80*f},${f*.8})`;cx.lineWidth=(f*7*c.w+.5)*D;cx.lineCap="round";cx.beginPath();cx.moveTo(tr[i-1][0],tr[i-1][1]);cx.lineTo(tr[i][0],tr[i][1]);cx.stroke()}
+  const h=tr[tr.length-1];if(h&&k<1){const g=cx.createRadialGradient(h[0],h[1],0,h[0],h[1],22*D*c.w);g.addColorStop(0,"rgba(255,250,225,1)");g.addColorStop(.3,"rgba(255,210,120,.6)");g.addColorStop(1,"rgba(255,180,80,0)");cx.fillStyle=g;cx.beginPath();cx.arc(h[0],h[1],22*D*c.w,0,6.283);cx.fill();
+   if(Math.random()<.7)sparks.push({x:h[0],y:h[1],vx:rnd(-1,1)*D,vy:rnd(-1,1)*D,a:.9,r:rnd(.5,1.5)*D,col:[255,225,160]})}
+  return tr.length>0});
+ sparks=sparks.filter(s=>s.a>0);for(const s of sparks){s.x+=s.vx;s.y+=s.vy;s.vx*=.97;s.vy=s.vy*.97+.03*D;s.a-=.012;cx.fillStyle=`rgba(${s.col},${s.a})`;cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.283);cx.fill()}
+ if(rays){const k=(now-rays.t0)/rays.dur;if(k>1)rays=null;else{const a=Math.sin(k*Math.PI);cx.save();cx.translate(W/2,H*.47);cx.rotate(k*.6);
+  for(let i=0;i<36;i++){cx.rotate(6.283/36);const l=H*(.25+.5*k)*(i%2?.7:1);const g=cx.createLinearGradient(0,0,l,0);g.addColorStop(0,`rgba(255,240,190,${a})`);g.addColorStop(1,"rgba(255,200,100,0)");cx.fillStyle=g;cx.beginPath();cx.moveTo(0,-2*D);cx.lineTo(l,-10*D*(1+k));cx.lineTo(l,10*D*(1+k));cx.lineTo(0,2*D);cx.fill()}
+  const g=cx.createRadialGradient(0,0,0,0,0,H*.2);g.addColorStop(0,`rgba(255,250,230,${a})`);g.addColorStop(1,"rgba(255,220,150,0)");cx.fillStyle=g;cx.beginPath();cx.arc(0,0,H*.2,0,6.283);cx.fill();cx.restore()}}
+ cx.globalCompositeOperation="source-over";requestAnimationFrame(draw)};
+requestAnimationFrame(draw);
+/* ---------- línea de tiempo ---------- */
+let timers=[];const at=(s,f)=>timers.push(setTimeout(f,s*1000));
+const lines=[...document.querySelectorAll(".ln")];
+const reset=()=>{timers.forEach(clearTimeout);timers=[];comets=[];sparks=[];rays=null;
+ ["s2","s3"].forEach(i=>$(i).className="scene");$("s1").className="scene on";body.classList.remove("glow");
+ lines.forEach(l=>l.classList.remove("on"));document.querySelector(".sig").classList.remove("on");document.querySelector(".brand").classList.remove("on");$("veil").classList.remove("on")};
+const play=()=>{reset();body.classList.add("playing");$("start").className="hide";EF.startAudio(.6);
+ // 1. el sobre: estelas de luz alrededor
+ at(.2,()=>{EF.whoosh(1.6,.22);comet(swirl(.5,.53,.05,.62,1.3,0),3200);comet(swirl(.5,.53,.62,.08,1.1,3),3600,1,.7)});
+ at(2.2,()=>{body.classList.add("glow");EF.shimmer(1.2,10)});
+ at(3.4,()=>{comet(orbit(.5,.528,.3,.12,0,1.6),2600);comet(orbit(.5,.528,.34,.15,3.1,1.4),2600,0,.7)});
+ at(5.3,()=>{burst(W*.496,H*.528,140,1.3);EF.whoosh(1,.3);EF.chime()});
+ at(5.9,()=>$("flash").classList.add("on"));
+ // 2. la marca
+ at(6.5,()=>{$("s1").classList.remove("on");$("s2").classList.add("on");$("flash").classList.remove("on")});
+ at(6.8,()=>{$("s2").classList.add("in");EF.shimmer(1.6,14);comet(orbit(.5,.41,.4,.13,0,2),4200);comet(orbit(.5,.41,.42,.16,3.14,1.8),4200,1,.6)});
+ at(8.3,()=>{$("s2").classList.add("txt");comet(k=>[.08+k*.84,.78-Math.sin(k*3.14)*.08],2200,0,.8)});
+ at(11.8,()=>{comet(swirl(.5,.41,.45,.02,1.5,1),1800);EF.whoosh(1.4,.25)});
+ at(13.4,()=>{rays={t0:performance.now(),dur:1900};burst(W/2,H*.47,200,1.8);EF.chime([84,88,91,96,100])});
+ at(14.2,()=>$("flash").classList.add("on"));
+ // 3. la carta
+ at(14.9,()=>{$("s2").classList.remove("on");$("s3").classList.add("on");$("flash").classList.remove("on")});
+ at(15.5,()=>{$("s3").classList.add("in");EF.shimmer(1,6)});
+ lines.forEach((l,i)=>at(17.2+i*.62,()=>l.classList.add("on")));
+ const tl=17.2+lines.length*.62;
+ at(tl+.6,()=>document.querySelector(".sig").classList.add("on"));
+ at(tl+1.8,()=>{const r=document.querySelector(".brand").getBoundingClientRect(),s=st.getBoundingClientRect(),tx=(r.left+r.width/2-s.left)/s.width,ty=(r.top+r.height/2-s.top)/s.height;
+   comet(k=>[.9-(.9-tx)*k,.95-(.95-ty)*k-Math.sin(k*3.14)*.12],1100,0,.9);
+   at(1.1,()=>{document.querySelector(".brand").classList.add("on");burst(tx*W,ty*H,90,.9);EF.shimmer(1.2,12)})});
+ const end=tl+7.5;
+ if(EF.auto)at(end,()=>$("veil").classList.add("on"));
+ else at(end-2,()=>{$("start").textContent="VER OTRA VEZ";$("start").className="again"})};
+$("start").onclick=play;
+if(EF.auto)setTimeout(play,400);
+}
+</script>
+</body>
+</html>

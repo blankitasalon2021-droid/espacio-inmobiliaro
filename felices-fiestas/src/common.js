@@ -40,6 +40,10 @@ const song=t0=>{const b=SG.beat,bar=SG.bar*b;let t=t0;
  return Math.max(t-t0,SG.chords.length*bar)+1.2};
 const chime=(seq=SG.chime)=>{if(!ac||muted)return;const t=ac.currentTime+.03;seq.forEach((m,i)=>note(hz(m),t+i*.09,2.2,.07,"bell"))};
 const click=()=>{if(!ac||muted)return;const t=ac.currentTime;[1200,700].forEach((f,i)=>note(f,t+i*.07,.12,.12))};
+const whoosh=(d=1.2,v=.25)=>{if(!ac||muted)return;const t=ac.currentTime,n=ac.sampleRate*d,b=ac.createBuffer(1,n,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=Math.random()*2-1;
+ const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;f.type="bandpass";f.Q.value=1.4;f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(5000,t+d*.6);f.frequency.exponentialRampToValueAtTime(1200,t+d);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+d*.5);g.gain.linearRampToValueAtTime(0,t+d);src.connect(f);f.connect(g);g.connect(master);src.start(t)};
+const shimmer=(d=1.6,n=14)=>{if(!ac||muted)return;const t=ac.currentTime,P=SG.chime||[84,88,91,96];for(let i=0;i<n;i++)note(hz(P[i%P.length]+12*(Math.random()<.5?0:1)),t+Math.random()*d,1.6,.035,"bell")};
 const loop=()=>{if(!playing)return;setTimeout(loop,song(ac.currentTime+.05)*1000)};
 const btn=document.getElementById("snd");
 const draw=()=>{btn.innerHTML=muted?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 8a5 5 0 0 1 0 8M19.5 5.5a8.5 8.5 0 0 1 0 13"/></svg>'};
@@ -49,5 +53,5 @@ const startAudio=(delay=2.4)=>{try{if(!ac){ac=new (window.AudioContext||window.w
  ac.resume();if(!playing){playing=true;setTimeout(loop,delay*1000)}if(!auto)btn.hidden=false;draw()}catch(e){}};
 if(name)document.querySelectorAll("[data-name]").forEach(e=>e.textContent=e.dataset.name.replace("{n}",name));
 if(auto)document.body.classList.add("auto");
-return {name,auto,still,startAudio,chime,click};
+return {name,auto,still,startAudio,chime,click,whoosh,shimmer};
 })();
