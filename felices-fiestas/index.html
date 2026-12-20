@@ -132,7 +132,7 @@ h1 .b{display:block;font:500 min(12.5vw,6.6vh,58px)/1 "Bodoni Moda",Didot,serif;
     </div>
     <div class="sign">
       <p>Con cariño,</p>
-      <p class="who">Blanca y todo el equipo</p>
+      <p class="who">Blanca, Dani y todo el equipo</p>
       <div class="logo" role="img" aria-label="Espacio Inmobiliario"></div>
     </div>
     <div class="bar"><button id="again">Volver a abrir</button></div>
@@ -237,7 +237,7 @@ const KEY="ef-base";let base="";try{base=localStorage.getItem(KEY)||""}catch(e){
 $("mBase").value=base;
 const link=()=>{const b=$("mBase").value.trim().split("#")[0];const s=slug($("mName").value);return b?b+(s?"#"+s:""):""};
 const build=()=>{const n=$("mName").value.trim(),l=link();
- $("mText").value=`${n?"Hola, "+n+":":"Hola:"}\n\nEste año fue muy especial gracias a ti y quisimos prepararte un pequeño detalle. Ábrelo con calma (y con el sonido encendido):\n\n${l||"(pega arriba el enlace de la tarjeta)"}\n\nCon cariño,\nBlanca · Espacio Inmobiliario`};
+ $("mText").value=`${n?"Hola, "+n+":":"Hola:"}\n\nEste año fue muy especial gracias a ti y quisimos prepararte un pequeño detalle. Ábrelo con calma (y con el sonido encendido):\n\n${l||"(pega arriba el enlace de la tarjeta)"}\n\nCon cariño,\nBlanca y Dani · Espacio Inmobiliario`};
 $("mBase").oninput=()=>{try{localStorage.setItem(KEY,$("mBase").value.trim())}catch(e){};build()};
 $("mName").oninput=build;build();
 const copy=async(t,msg)=>{try{await navigator.clipboard.writeText(t);$("mOut").textContent=msg}catch(e){$("mOut").textContent="No se pudo copiar automáticamente: selecciona el texto y cópialo."}};
