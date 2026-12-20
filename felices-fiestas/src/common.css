@@ -25,3 +25,4 @@ button{font:inherit;color:inherit;cursor:pointer}
 .note>*{opacity:0;transform:translateY(10px);transition:opacity 1.1s,transform 1.1s}
 .show .note>*{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01s!important;transition-delay:0s!important;animation:none!important}}
+.auto .hint{display:none}

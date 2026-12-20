@@ -34,6 +34,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .note>*{opacity:0;transform:translateY(10px);transition:opacity 1.1s,transform 1.1s}
 .show .note>*{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01s!important;transition-delay:0s!important;animation:none!important}}
+.auto .hint{display:none}
 
 body{background:radial-gradient(110% 70% at 50% 30%,#1f4532,#10231a 60%,#08130d)}
 #stage{position:fixed;inset:0;display:grid;place-items:center;transition:transform 2.6s cubic-bezier(.6,0,.3,1),opacity 1.4s 1.4s;transform-origin:50% 52%}
