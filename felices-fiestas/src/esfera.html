@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La esfera de nieve · Felices Fiestas</title>
+<meta name="claude:search" content="Tarjeta navideña animada: una esfera de nieve con una casita dentro y el nombre de quien la recibe grabado en la base. Al tocarla se agita, la nieve gira, se encienden las ventanas de la casa y aparece un mensaje de felices fiestas. Verde bosque, borgoña y dorado, con música suave.">
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Bodoni+Moda:opsz,wght@6..96,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/*COMMON_CSS*/
+body{background:radial-gradient(90% 60% at 50% 40%,#24503a,#10231a 60%,#08130d)}
+main{position:fixed;inset:0;display:grid;place-items:center;align-content:center;gap:4vh;transition:transform 2s cubic-bezier(.6,0,.3,1),opacity 1.2s}
+.show main{transform:translateY(-8vh) scale(.85);opacity:0}
+#globe{width:min(86vw,58vh,460px);border:0;background:none;padding:0;transform-origin:50% 90%}
+#globe svg{width:100%;display:block;overflow:visible}
+.shake #globe{animation:shake 1.3s ease-in-out}
+@keyframes shake{15%{transform:rotate(-9deg)}30%{transform:rotate(8deg)}45%{transform:rotate(-7deg)}60%{transform:rotate(5deg)}75%{transform:rotate(-3deg)}90%{transform:rotate(1deg)}}
+.win{fill:#2a3a33;transition:fill 1.2s}
+.lit .win{fill:#ffd27a}
+.lit .w2{transition-delay:.6s}.lit .w3{transition-delay:1.2s}
+.wglow{opacity:0;transition:opacity 1.5s 1s}
+.lit .wglow{opacity:1}
+.smoke{opacity:0}
+.lit .smoke{opacity:.6;animation:rise 3.5s linear infinite}
+@keyframes rise{from{transform:translateY(0);opacity:.6}to{transform:translateY(-34px);opacity:0}}
+.star{opacity:0;transform-origin:150px 40px;transform:scale(.2);transition:all 1.6s 1.8s}
+.lit .star{opacity:1;transform:none}
+.lamp{opacity:0;transition:opacity 1.2s 1.4s}.lit .lamp{opacity:1}
+.hint{transition:opacity .4s}.shake .hint{opacity:0;animation:none}
+#msg{position:fixed;inset:0;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity 1.6s .6s}
+.show #msg{opacity:1;pointer-events:auto}
+#again{display:block;margin:min(16px,2vh) auto 0;min-height:44px;padding:0 18px;border:1px solid rgba(138,26,32,.35);background:none;border-radius:30px;color:var(--wine);font:600 12px Montserrat,sans-serif;letter-spacing:.06em}
+.auto #again{display:none}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<button id="snd" aria-label="Activar o silenciar la música" hidden></button>
+<main>
+  <button id="globe" aria-label="Agitar la esfera de nieve">
+  <svg viewBox="0 0 300 360" aria-hidden="true">
+    <defs>
+      <clipPath id="cl"><circle cx="150" cy="150" r="128"/></clipPath>
+      <radialGradient id="sk" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#2d5a44"/><stop offset="1" stop-color="#0f251b"/></radialGradient>
+      <radialGradient id="gl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a" stop-opacity=".8"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+      <linearGradient id="bs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3242b"/><stop offset="1" stop-color="#4e0c10"/></linearGradient>
+      <linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e0a6"/><stop offset="1" stop-color="#b08a44"/></linearGradient>
+    </defs>
+    <g clip-path="url(#cl)">
+      <rect width="300" height="300" fill="url(#sk)"/>
+      <polygon class="star" points="150,26 154,36 165,36 156,43 160,54 150,47 140,54 144,43 135,36 146,36" fill="#ffe08a"/>
+      <ellipse cx="150" cy="268" rx="170" ry="60" fill="#f3eee5"/>
+      <g fill="#1d4a30"><polygon points="62,236 82,236 72,200"/><polygon points="58,250 86,250 72,214"/><polygon points="226,238 250,238 238,196"/><polygon points="222,254 254,254 238,212"/></g>
+      <g fill="#f8f3ea"><polygon points="68,212 76,212 72,200"/><polygon points="233,210 243,210 238,196"/></g>
+      <g transform="translate(0 6)">
+        <circle class="wglow" cx="150" cy="205" r="70" fill="url(#gl)"/>
+        <rect x="180" y="130" width="14" height="30" fill="#6b1418"/>
+        <g class="smoke" fill="#f8f3ea"><circle cx="187" cy="122" r="5"/><circle cx="192" cy="112" r="6"/></g>
+        <rect x="102" y="172" width="96" height="74" fill="#efe5d3"/>
+        <polygon points="92,176 150,128 208,176" fill="#8a1a20"/>
+        <path d="M92 176 150 128 208 176 200 178 150 138 100 178Z" fill="#f8f3ea"/>
+        <rect x="140" y="206" width="20" height="40" rx="10" fill="#7d151b"/>
+        <rect class="win" x="112" y="190" width="20" height="20"/><rect class="win w2" x="168" y="190" width="20" height="20"/>
+        <circle class="win w3" cx="150" cy="160" r="8"/>
+        <path d="M122 190v20M112 200h20M178 190v20M168 200h20" stroke="#efe5d3" stroke-width="2"/>
+      </g>
+      <g class="lamp"><rect x="96" y="232" width="3" height="28" fill="#2a0608"/><circle cx="97.5" cy="230" r="10" fill="url(#gl)"/><rect x="93" y="224" width="9" height="10" fill="#ffd27a" stroke="#2a0608" stroke-width="1.5"/></g>
+      <g id="flakes" fill="#fff"></g>
+    </g>
+    <circle cx="150" cy="150" r="128" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
+    <path d="M70 80A100 100 0 0 1 150 38" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="7" stroke-linecap="round"/>
+    <path d="M60 290h180l22 60H38Z" fill="url(#bs)"/>
+    <rect x="50" y="282" width="200" height="14" rx="4" fill="url(#gd)"/>
+    <rect x="82" y="308" width="136" height="30" rx="3" fill="url(#gd)"/>
+    <text x="150" y="330" text-anchor="middle" font-family="Pinyon Script" font-size="19" fill="#4e0c10" id="plate">Para ti</text>
+  </svg>
+  </button>
+  <div class="hint">TOCA LA ESFERA PARA AGITARLA</div>
+</main>
+<div id="msg">
+  <article class="note">
+    <h1><span class="s">Felices</span><span class="b">FIESTAS</span></h1>
+    <div class="rule"></div>
+    <p class="name" data-name="{n},">Querido cliente,</p>
+    <p>Hay casas que se recuerdan siempre, y personas también. <em>Tú eres una de ellas.</em></p>
+    <p>Gracias por confiar en nosotros este año.</p>
+    <p>Que esta Navidad tu hogar se llene de <em>calidez, paz y abundancia</em>, y que el 2027 te traiga todo lo que sueñas.</p>
+    <div class="sig"><p>Con cariño,</p><p class="who">Blanca, Dani y todo el equipo</p><div class="logo" role="img" aria-label="Espacio Inmobiliario"></div></div>
+    <button id="again">Agitar otra vez</button>
+  </article>
+</div>
+<script>
+/*COMMON_JS*/
+{
+const $=id=>document.getElementById(id),body=document.body,NS="http://www.w3.org/2000/svg";
+if(EF.name){const p=$("plate");p.textContent=EF.name;if(EF.name.length>16)p.setAttribute("font-size",Math.max(12,19*16/EF.name.length))}
+// copos dentro de la esfera
+const F=[];for(let i=0;i<120;i++){const c=document.createElementNS(NS,"circle");c.setAttribute("r",(Math.random()*1.8+.8).toFixed(1));$("flakes").appendChild(c);
+ const x=150+(Math.random()-.5)*230;F.push({c,x,y:i<25?40+Math.random()*200:250+Math.random()*25,vx:0,vy:0,w:Math.random()*6})}
+const inside=(x,y)=>(x-150)**2+(y-150)**2<124**2;
+let t0=performance.now();
+const step=now=>{for(const f of F){f.w+=.02;
+  if(f.vy<0||f.y<255+((f.x*7)%20)){f.vy=Math.min(f.vy+.02,.55);f.vx*=.985;f.x+=f.vx+Math.sin(f.w)*.25;f.y+=f.vy}
+  if(!inside(f.x,f.y)){const a=Math.atan2(f.y-150,f.x-150);f.x=150+Math.cos(a)*122;f.y=150+Math.sin(a)*122;f.vx*=-.5;f.vy=Math.abs(f.vy)*.2}
+  f.c.setAttribute("cx",f.x.toFixed(1));f.c.setAttribute("cy",f.y.toFixed(1))}
+ if(!EF.still)requestAnimationFrame(step)};step();
+const swirl=()=>F.forEach(f=>{f.vx=(Math.random()-.5)*5;f.vy=-(Math.random()*4+1.5)});
+// nieve exterior suave
+const cv=$("sky"),cx=cv.getContext("2d");let W,H,P=[];
+const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=cv.width=innerWidth*d;H=cv.height=innerHeight*d};size();addEventListener("resize",size);
+for(let i=0;i<60;i++)P.push({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.5,v:Math.random()*.0008+.0004,g:Math.random()<.4});
+const tick=()=>{cx.clearRect(0,0,W,H);for(const p of P){p.y+=p.v;if(p.y>1)p.y=0;cx.beginPath();cx.arc(p.x*W,p.y*H,p.r*(W/innerWidth),0,6.28);cx.fillStyle=p.g?"rgba(232,200,140,.7)":"rgba(255,250,240,.5)";cx.fill()}if(!EF.still)requestAnimationFrame(tick)};tick();
+const shake=()=>{if(body.classList.contains("shake"))return;EF.startAudio(3);EF.chime([81,86,90,93]);body.classList.add("shake");
+ setTimeout(swirl,200);setTimeout(swirl,700);
+ setTimeout(()=>{body.classList.add("lit");EF.chime()},1600);
+ setTimeout(()=>{body.classList.add("show");document.querySelectorAll(".note>*").forEach((e,i)=>e.style.transitionDelay=(1.4+i*.7)+"s")},6200)};
+$("globe").onclick=shake;
+$("again").onclick=()=>{document.querySelectorAll(".note>*").forEach(e=>e.style.transitionDelay="0s");body.classList.remove("show","lit","shake")};
+if(EF.auto)setTimeout(shake,2600);
+}
+</script>
+</body>
+</html>

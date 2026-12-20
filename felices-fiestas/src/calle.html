@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cada luz cuenta · Felices Fiestas</title>
+<meta name="claude:search" content="Tarjeta navideña animada: una calle nevada de noche con casas a oscuras. Al tocar, las ventanas se encienden una a una, aparecen guirnaldas de luces y la casa del centro muestra el nombre de quien la recibe. Termina con un mensaje de felices fiestas. Cielo verde profundo, casas borgoña y crema, luces doradas y música suave.">
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Bodoni+Moda:opsz,wght@6..96,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/*COMMON_CSS*/
+body{background:linear-gradient(#08140e,#12301f 55%,#1d4430)}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#town{position:fixed;left:0;right:0;bottom:0;width:100%;height:min(54vh,125vw);display:block}
+#moon{position:fixed;right:12vw;top:38vh;width:min(18vw,90px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff8e8,#f1e2c2 60%,#d9c59c);box-shadow:0 0 60px 20px rgba(255,240,200,.18)}
+.win{fill:#1a2a22;transition:fill .5s}.win.on{fill:#ffd27a}
+.wg{opacity:0;transition:opacity .8s}.wg.on{opacity:1}
+.bulb{opacity:0;transition:opacity .4s}.bulbs.on .bulb{opacity:1;animation:tw 1.4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.35}}
+#plate,#lampglow{opacity:0;transition:opacity 1.4s}.end #plate,.end #lampglow{opacity:1}
+#lampglow{animation:fl 3s infinite}
+@keyframes fl{40%{opacity:.75}}
+header{position:fixed;top:14vh;left:0;right:0;text-align:center;padding:0 20px;z-index:2}
+header h2{margin:0;font:400 clamp(40px,min(12vw,7vh),68px)/1.05 "Pinyon Script",cursive;color:var(--gold);text-shadow:0 2px 20px rgba(0,0,0,.6)}
+header p{margin:10px auto 0;max-width:30ch;font-size:clamp(17px,4.6vw,21px);color:var(--paper);opacity:0;transition:opacity 1.4s}
+.lit header p{opacity:1}
+.hint{position:fixed;left:0;right:0;top:calc(14vh + min(14vw,8vh) + 28px);transition:opacity .4s;z-index:2}
+.lit .hint{opacity:0;animation:none}
+#tap{position:fixed;inset:0;border:0;background:none;z-index:3}
+.lit #tap{display:none}
+#msg{position:fixed;inset:0;display:grid;place-items:center;z-index:4;background:rgba(8,20,14,.55);opacity:0;pointer-events:none;transition:opacity 1.6s}
+.show #msg{opacity:1;pointer-events:auto}
+.show header{opacity:0;transition:opacity 1s}
+#again{display:block;margin:min(16px,2vh) auto 0;min-height:44px;padding:0 18px;border:1px solid rgba(138,26,32,.35);background:none;border-radius:30px;color:var(--wine);font:600 12px Montserrat,sans-serif;letter-spacing:.06em}
+.auto #again{display:none}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div id="moon"></div>
+<button id="snd" aria-label="Activar o silenciar la música" hidden></button>
+<header>
+  <h2>Cada luz cuenta</h2>
+  <p>Cada ventana que se encendió este año fue una familia que confió en nosotros.</p>
+</header>
+<div class="hint">TOCA PARA ENCENDER LAS LUCES</div>
+<svg id="town" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><radialGradient id="gw"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".7"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient></defs>
+  <g id="houses"></g>
+  <path d="M0 248Q200 236 400 248V260H0Z" fill="#f3eee5"/>
+  <g id="lamp"><circle id="lampglow" cx="300" cy="186" r="26" fill="url(#gw)"/><rect x="298.5" y="190" width="3" height="56" fill="#0b1510"/><path d="M300 190q0-12 10-12" stroke="#0b1510" stroke-width="2" fill="none"/><rect x="294" y="180" width="12" height="13" rx="1" fill="#2a3a33" stroke="#0b1510" stroke-width="2" id="lampbox"/></g>
+</svg>
+<button id="tap" aria-label="Encender las luces de la calle"></button>
+<div id="msg">
+  <article class="note">
+    <h1><span class="s">Felices</span><span class="b">FIESTAS</span></h1>
+    <div class="rule"></div>
+    <p class="name" data-name="{n},">Querido cliente,</p>
+    <p>Gracias por ser <em>una de nuestras luces</em> este año y por dejarnos acompañarte en algo tan importante como tu hogar.</p>
+    <p>Que en estas fiestas tu casa brille con <em>paz, amor y abundancia</em>, y que el 2027 llegue lleno de nuevos comienzos.</p>
+    <div class="sig"><p>Con cariño,</p><p class="who">Blanca, Dani y todo el equipo</p><div class="logo" role="img" aria-label="Espacio Inmobiliario"></div></div>
+    <button id="again">Ver otra vez</button>
+  </article>
+</div>
+<script>
+/*COMMON_JS*/
+{
+const $=id=>document.getElementById(id),body=document.body;
+// casas: x, ancho, alto del muro, tipo de techo, color
+const H=[[-60,56,70,"g","#5e0f14"],[-6,48,92,"f","#2b4a38"],[44,58,62,"g","#e4d7c1"],[104,40,104,"g","#7d151b"],
+ [146,108,84,"g","#efe5d3"],[256,46,96,"f","#5e0f14"],[304,56,66,"g","#2b4a38"],[362,44,86,"g","#e4d7c1"],[408,56,74,"f","#7d151b"]];
+const G=248;let svg="",wins=[],bulbs="";
+H.forEach(([x,w,h,r,c],k)=>{const top=G-h,main=k===4;
+ svg+=`<rect x="${x}" y="${top}" width="${w}" height="${h}" fill="${c}"/>`;
+ if(r==="g"){svg+=`<polygon points="${x-5},${top} ${x+w/2},${top-w*.42} ${x+w+5},${top}" fill="#3a0a0d"/><path d="M${x-5} ${top} ${x+w/2} ${top-w*.42} ${x+w+5} ${top}" stroke="#f8f3ea" stroke-width="3" fill="none"/>`;
+  for(let i=1;i<8;i++){const t=i/8,bx=x-5+(w+10)*t,by=t<.5?top-w*.84*t:top-w*.84*(1-t);bulbs+=`<circle class="bulb" cx="${bx.toFixed(1)}" cy="${(by+5).toFixed(1)}" r="1.6" fill="${["#ffd27a","#ff6b6b","#ffffff"][i%3]}" style="animation-delay:${(i%3)*.4}s"/>`}}
+ else svg+=`<rect x="${x-3}" y="${top-5}" width="${w+6}" height="6" fill="#f8f3ea"/>`;
+ const cols=Math.max(2,Math.floor(w/22)),rows=Math.max(1,Math.floor((h-34)/26));
+ for(let ry=0;ry<rows;ry++)for(let cx=0;cx<cols;cx++){const ww=main?16:9,wh=main?16:12,gap=(w-cols*ww)/(cols+1),wx=x+gap+cx*(ww+gap),wy=top+12+ry*26;
+  if(main&&ry===rows-1&&cx===1)continue;
+  wins.push({id:"w"+wins.length,x:wx,main,k});svg+=`<circle class="wg" id="g${wins.length-1}" cx="${wx+ww/2}" cy="${wy+wh/2}" r="${main?20:13}" fill="url(#gw)"/><rect class="win" id="w${wins.length-1}" x="${wx}" y="${wy}" width="${ww}" height="${wh}" rx="1"/>`}
+ svg+=main?`<rect x="${x+w/2-10}" y="${G-34}" width="20" height="34" rx="10" fill="#7d151b"/><circle cx="${x+w/2}" cy="${G-24}" r="6.5" fill="none" stroke="#1f4a30" stroke-width="3"/><g id="plate"><rect x="${x+w/2-34}" y="${G-56}" width="68" height="16" rx="2" fill="#10231a" stroke="#b8924f" stroke-width=".8"/><text x="${x+w/2}" y="${G-44}" text-anchor="middle" font-family="Pinyon Script" font-size="10.5" fill="#e2c48a" id="ptxt">Tu hogar</text></g>`
+  :`<rect x="${x+w/2-6}" y="${G-22}" width="12" height="22" fill="#2a0608" opacity=".7"/>`});
+$("houses").innerHTML=svg+`<g class="bulbs" id="bulbs">${bulbs}</g>`;
+if(EF.name){$("ptxt").textContent=EF.name;if(EF.name.length>14)$("ptxt").setAttribute("font-size",Math.max(7,10.5*14/EF.name.length))}
+// estrellas y nieve
+const cv=$("sky"),cx=cv.getContext("2d");let W,Hh,S=[],P=[];
+const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=cv.width=innerWidth*d;Hh=cv.height=innerHeight*d};size();addEventListener("resize",size);
+for(let i=0;i<120;i++)S.push({x:Math.random(),y:Math.random()*.6,r:Math.random()*1.2+.3,p:Math.random()*6});
+for(let i=0;i<70;i++)P.push({x:Math.random(),y:Math.random(),r:Math.random()*1.8+.6,v:Math.random()*.0009+.0004,w:Math.random()*6});
+const tick=t=>{const d=W/innerWidth;cx.clearRect(0,0,W,Hh);
+ for(const s of S){cx.globalAlpha=.4+.4*Math.sin(t/900+s.p);cx.beginPath();cx.arc(s.x*W,s.y*Hh,s.r*d,0,6.28);cx.fillStyle="#fff7e6";cx.fill()}
+ cx.globalAlpha=1;cx.fillStyle="rgba(255,250,240,.7)";
+ for(const p of P){p.y+=p.v;p.w+=.01;if(p.y>1)p.y=0;cx.beginPath();cx.arc((p.x+Math.sin(p.w)*.01)*W,p.y*Hh,p.r*d,0,6.28);cx.fill()}
+ if(!EF.still)requestAnimationFrame(tick)};requestAnimationFrame(tick);
+// encender
+const scale=[74,76,78,79,81,83,85,86];
+const light=()=>{if(body.classList.contains("lit"))return;EF.startAudio(6);body.classList.add("lit");
+ const order=wins.filter(w=>!w.main).sort((a,b)=>Math.abs(a.x-200)>Math.abs(b.x-200)?-1:1).map(w=>w.id.slice(1));
+ const main=wins.filter(w=>w.main).map(w=>w.id.slice(1));const step=Math.min(150,3200/order.length);
+ order.forEach((i,n)=>setTimeout(()=>{$("w"+i).classList.add("on");$("g"+i).classList.add("on");if(n%3===0)EF.chime([scale[(n/3)%8|0]+12])},300+n*step+Math.random()*80));
+ const t1=300+order.length*step+400;
+ setTimeout(()=>$("bulbs").classList.add("on"),t1-600);
+ main.forEach((i,n)=>setTimeout(()=>{$("w"+i).classList.add("on");$("g"+i).classList.add("on")},t1+n*350));
+ setTimeout(()=>{body.classList.add("end");$("lampbox").setAttribute("fill","#ffd27a");EF.chime()},t1+main.length*350+300);
+ setTimeout(()=>{body.classList.add("show");document.querySelectorAll(".note>*").forEach((e,i)=>e.style.transitionDelay=(1+i*.7)+"s")},t1+main.length*350+4300)};
+$("tap").onclick=light;
+$("again").onclick=()=>{document.querySelectorAll(".note>*").forEach(e=>e.style.transitionDelay="0s");body.classList.remove("show","end","lit");$("bulbs").classList.remove("on");document.querySelectorAll(".on").forEach(e=>e.classList.remove("on"));$("lampbox").setAttribute("fill","#2a3a33")};
+if(EF.auto)setTimeout(light,2600);
+}
+</script>
+</body>
+</html>

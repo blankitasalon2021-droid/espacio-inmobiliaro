@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La llave · Felices Fiestas</title>
+<meta name="claude:search" content="Tarjeta navideña animada: una llave dorada con el nombre de quien la recibe abre la puerta de una casa decorada con corona, la puerta se abre a un interior cálido con árbol de Navidad y aparece un mensaje de felices fiestas. Noche verde, puerta borgoña y detalles dorados, con música suave.">
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Bodoni+Moda:opsz,wght@6..96,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/*COMMON_CSS*/
+body{background:radial-gradient(110% 70% at 50% 30%,#1f4532,#10231a 60%,#08130d)}
+#stage{position:fixed;inset:0;display:grid;place-items:center;transition:transform 2.6s cubic-bezier(.6,0,.3,1),opacity 1.4s 1.4s;transform-origin:50% 52%}
+.zoom #stage{transform:scale(3.2);opacity:0}
+#house{position:relative;width:min(80vw,46vh,380px);aspect-ratio:.78;background:linear-gradient(#e9dfcd,#d8c9af);border-radius:4px 4px 0 0;box-shadow:0 30px 80px rgba(0,0,0,.5);margin-top:-6vh}
+#house::before{content:"";position:absolute;left:-8%;right:-8%;bottom:100%;height:30%;background:#5e0f14;clip-path:polygon(50% 0,100% 100%,0 100%)}
+#house::after{content:"";position:absolute;left:-9%;right:-9%;bottom:calc(100% - 4px);height:8%;background:#f8f3ea;clip-path:polygon(4% 0,96% 0,100% 100%,0 100%);border-radius:30px}
+.plaque{position:absolute;left:50%;top:5%;transform:translateX(-50%);white-space:nowrap;background:#10231a;color:var(--gold);padding:4px 14px 2px;border:1px solid var(--gold2);border-radius:3px;font:400 clamp(18px,3vh,26px)/1.2 "Pinyon Script",cursive}
+.sconce{position:absolute;top:30%;width:15%;aspect-ratio:1;background:var(--gold2);-webkit-mask:var(--lantern) center/contain no-repeat;mask:var(--lantern) center/contain no-repeat}
+.sconce.l{left:4%;transform:scaleX(-1)}.sconce.r{right:4%}
+.halo{position:absolute;top:30%;width:28%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,205,120,.75),rgba(255,180,90,.15) 45%,transparent 70%);animation:flick 3s infinite}
+.halo.l{left:-4%;top:28%}.halo.r{right:-4%;top:28%}
+@keyframes flick{40%{opacity:.8}60%{opacity:1}75%{opacity:.85}}
+#door{position:absolute;left:27%;right:27%;bottom:0;height:64%;perspective:900px}
+#inside{position:absolute;inset:0;border-radius:999px 999px 0 0;overflow:hidden;background:radial-gradient(120% 90% at 50% 70%,#ffd894,#f2a84f 45%,#8a3c15)}
+#inside svg{position:absolute;left:12%;right:12%;bottom:0;width:76%}
+.lt{animation:tw 1.6s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25}}
+#leaf{position:absolute;inset:0;transform-origin:left center;transition:transform 1.8s cubic-bezier(.5,0,.2,1);transform-style:preserve-3d}
+#leaf svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 1px rgba(0,0,0,.3))}
+.open #leaf{transform:rotateY(-108deg)}
+#hole{position:absolute;right:16%;top:56%;width:4px;height:4px}
+#flood{position:fixed;inset:0;pointer-events:none;background:radial-gradient(60% 45% at 50% 55%,rgba(255,206,130,.85),rgba(255,170,80,.25) 50%,transparent 75%);opacity:0;transition:opacity 2s}
+.open #flood{opacity:1}
+.ground{position:absolute;left:-30vw;right:-30vw;top:100%;height:6vh;background:linear-gradient(#f4efe6,#cfc6b6);border-radius:50% 50% 0 0/30% 30% 0 0}
+#key{position:fixed;left:50%;bottom:9vh;width:min(46vw,220px);margin-left:calc(min(46vw,220px)/-2);border:0;background:none;padding:0;z-index:5;transition:transform 1.1s cubic-bezier(.5,0,.2,1)}
+#key svg{width:100%;display:block;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+#key .tag{position:absolute;left:58%;top:-8%;transform:rotate(-8deg);background:var(--paper);color:var(--wine);font:400 clamp(18px,2.6vh,24px)/1.2 "Pinyon Script",cursive;padding:3px 12px;border-radius:3px;white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,.35);transition:opacity .4s}
+.go #key .tag{opacity:0}
+.hint{position:fixed;left:0;right:0;bottom:3.5vh}
+.go .hint{opacity:0;animation:none;transition:opacity .4s}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+#msg{position:fixed;inset:0;display:grid;place-items:center;z-index:6;pointer-events:none;background:radial-gradient(80% 60% at 50% 40%,#ffe3ad,#e9a457 60%,#8a3c15);opacity:0;transition:opacity 1.6s}
+.show #msg{opacity:1;pointer-events:auto}
+</style>
+</head>
+<body>
+<button id="snd" aria-label="Activar o silenciar la música" hidden></button>
+<div id="stage">
+  <div id="house">
+    <div class="plaque" data-name="{n}">Hogar dulce hogar</div>
+    <span class="halo l"></span><span class="halo r"></span>
+    <span class="sconce l"></span><span class="sconce r"></span>
+    <div id="door">
+      <div id="inside">
+        <svg viewBox="0 0 100 120" aria-hidden="true">
+          <polygon points="50,8 80,62 66,62 90,104 10,104 34,62 20,62" fill="#1d4a30"/>
+          <rect x="45" y="104" width="10" height="12" fill="#5b3418"/>
+          <polygon points="50,0 53,7 60,7 54,11 56,18 50,14 44,18 46,11 40,7 47,7" fill="#ffe08a"/>
+          <g fill="#ffe7a3"><circle class="lt" cx="42" cy="40" r="2"/><circle class="lt" cx="58" cy="50" r="2" style="animation-delay:.4s"/><circle class="lt" cx="36" cy="74" r="2.2" style="animation-delay:.8s"/><circle class="lt" cx="62" cy="80" r="2.2" style="animation-delay:.2s"/><circle class="lt" cx="48" cy="90" r="2.2" style="animation-delay:1s"/><circle class="lt" cx="26" cy="98" r="2.2" style="animation-delay:.6s"/><circle class="lt" cx="74" cy="96" r="2.2" style="animation-delay:1.2s"/></g>
+          <g fill="#c4202a"><circle cx="50" cy="28" r="2.4"/><circle cx="44" cy="62" r="2.6"/><circle cx="66" cy="68" r="2.6"/><circle cx="30" cy="88" r="2.8"/><circle cx="58" cy="98" r="2.8"/></g>
+        </svg>
+      </div>
+      <div id="leaf">
+        <svg viewBox="0 0 100 200" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 200V50A50 50 0 0 1 100 50V200Z" fill="#7d151b"/>
+          <path d="M12 196V54A38 38 0 0 1 88 54V196Z" fill="none" stroke="#b8924f" stroke-width="1.4"/>
+          <rect x="20" y="108" width="60" height="34" fill="none" stroke="#5e0f14" stroke-width="2.5"/>
+          <rect x="20" y="150" width="60" height="38" fill="none" stroke="#5e0f14" stroke-width="2.5"/>
+          <circle cx="50" cy="62" r="21" fill="none" stroke="#1f4a30" stroke-width="9"/>
+          <circle cx="50" cy="62" r="21" fill="none" stroke="#2f6b45" stroke-width="3" stroke-dasharray="2 4"/>
+          <g fill="#c4202a"><circle cx="34" cy="52" r="2.3"/><circle cx="66" cy="54" r="2.3"/><circle cx="38" cy="78" r="2.3"/><circle cx="64" cy="76" r="2.3"/></g>
+          <path d="M50 82l-9-6v12zM50 82l9-6v12z" fill="#c4202a"/><circle cx="50" cy="82" r="2.5" fill="#9e1720"/>
+          <circle cx="82" cy="114" r="4.5" fill="#e2c48a"/>
+          <path d="M82 120a2.2 2.2 0 1 1 0 .1l1.2 6h-2.4z" fill="#2a0608"/>
+        </svg>
+        <span id="hole"></span>
+      </div>
+    </div>
+    <div class="ground"></div>
+  </div>
+</div>
+<div id="flood"></div>
+<canvas id="snow"></canvas>
+<button id="key" aria-label="Usar la llave para abrir la puerta">
+  <svg viewBox="0 0 200 80" aria-hidden="true">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e0a6"/><stop offset=".5" stop-color="#d4ab5c"/><stop offset="1" stop-color="#9c7533"/></linearGradient></defs>
+    <circle cx="40" cy="40" r="30" fill="none" stroke="url(#g)" stroke-width="11"/>
+    <circle cx="40" cy="40" r="11" fill="url(#g)"/>
+    <rect x="66" y="34" width="124" height="12" rx="4" fill="url(#g)"/>
+    <path d="M150 46h12v16h-12zM172 46h12v22h-12z" fill="url(#g)"/>
+  </svg>
+  <span class="tag" data-name="Para {n}">Para ti</span>
+</button>
+<div class="hint">TOCA LA LLAVE PARA ABRIR LA PUERTA</div>
+<div id="msg">
+  <article class="note">
+    <h1><span class="s">Felices</span><span class="b">FIESTAS</span></h1>
+    <div class="rule"></div>
+    <p class="name" data-name="{n},">Querido cliente,</p>
+    <p>Este año nos diste las llaves de algo muy valioso: <em>tu confianza.</em></p>
+    <p>Gracias por abrirnos la puerta y dejarnos ser parte de tu historia.</p>
+    <p>Que tu hogar esté siempre lleno de <em>luz, risas y gente que amas</em>, y que el 2027 te abra muchas puertas nuevas.</p>
+    <div class="sig"><p>Con cariño,</p><p class="who">Blanca, Dani y todo el equipo</p><div class="logo" role="img" aria-label="Espacio Inmobiliario"></div></div>
+  </article>
+</div>
+<script>
+/*COMMON_JS*/
+{
+const $=id=>document.getElementById(id),body=document.body;
+// nieve
+const cv=$("snow"),cx=cv.getContext("2d");let W,H,F=[];
+const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=cv.width=innerWidth*d;H=cv.height=innerHeight*d};size();addEventListener("resize",size);
+const mk=y=>({x:Math.random()*W,y:y??-8,r:Math.random()*2.2+.6,v:Math.random()*.6+.3,w:Math.random()*6})
+for(let i=0;i<110;i++)F.push(mk(Math.random()*H));
+const tick=()=>{cx.clearRect(0,0,W,H);cx.fillStyle="rgba(255,250,240,.7)";for(const p of F){p.y+=p.v*1.4;p.w+=.01;p.x+=Math.sin(p.w)*.5;if(p.y>H)Object.assign(p,mk());cx.beginPath();cx.arc(p.x,p.y,p.r*(W/innerWidth),0,6.28);cx.fill()}if(!EF.still)requestAnimationFrame(tick)};tick();
+// llave -> cerradura -> puerta
+const go=()=>{if(body.classList.contains("go"))return;EF.startAudio(3);body.classList.add("go");
+ const k=$("key").getBoundingClientRect(),h=$("hole").getBoundingClientRect(),s=.22;
+ const kx=k.left+k.width*.97,ky=k.top+k.height*.5; // punta de la llave
+ const dx=h.left-(k.left+k.width/2)-(k.width*.47)*s,dy=h.top-(k.top+k.height/2);
+ $("key").style.transform=`translate(${dx}px,${dy}px) scale(${s})`;
+ setTimeout(()=>{$("key").style.transition="transform .5s";$("key").style.transform+=" rotateX(80deg)";EF.click()},1200);
+ setTimeout(()=>{$("key").style.opacity=0;body.classList.add("open");EF.chime()},1800);
+ setTimeout(()=>body.classList.add("zoom"),4200);
+ setTimeout(()=>{body.classList.add("show");document.querySelectorAll(".note>*").forEach((e,i)=>e.style.transitionDelay=(.6+i*.7)+"s")},5600)};
+$("key").onclick=go;
+if(EF.auto)setTimeout(go,2600);
+}
+</script>
+</body>
+</html>
