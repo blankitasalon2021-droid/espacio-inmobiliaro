@@ -176,8 +176,16 @@ const song=t0=>{const b=SG.beat,bar=SG.bar*b;let t=t0;
   else if(SG.style==="arp"){[0,2,4,1,4,2].forEach((k,j)=>note(hz([c[0],c[1],c[2],c[0]+12,c[1]+12][k]),T+j*b,b*2,.05,A));note(hz(r-12),T,bar,.05,"harp")}
   else{c.forEach(m=>note(hz(m),T,bar,.022,"pad"));note(hz(r-12),T,bar,.03,"pad");[0,1,2,3,2,1,0,1].forEach((k,j)=>note(hz([c[0],c[1],c[2],c[0]+12][k]+12),T+j*bar/8,bar/4,.045,A))}});
  return Math.max(t-t0,SG.chords.length*bar)+1.2};
-const chime=(seq=SG.chime)=>{if(!ac||muted)return;const t=ac.currentTime+.03;seq.forEach((m,i)=>note(hz(m),t+i*.09,2.2,.07,"bell"))};
+const chime=(seq=SG.chime,v=.07)=>{if(!ac||muted)return;const t=ac.currentTime+.03;seq.forEach((m,i)=>note(hz(m),t+i*.09,2.2,v,"bell"))};
 const click=()=>{if(!ac||muted)return;const t=ac.currentTime;[1200,700].forEach((f,i)=>note(f,t+i*.07,.12,.12))};
+const whoosh=(d=1.2,v=.25)=>{if(!ac||muted)return;const t=ac.currentTime,n=ac.sampleRate*d,b=ac.createBuffer(1,n,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=Math.random()*2-1;
+ const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=b;f.type="bandpass";f.Q.value=1.4;f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(5000,t+d*.6);f.frequency.exponentialRampToValueAtTime(1200,t+d);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+d*.5);g.gain.linearRampToValueAtTime(0,t+d);src.connect(f);f.connect(g);g.connect(master);src.start(t)};
+const shimmer=(d=1.6,n=14,v=.035)=>{if(!ac||muted)return;const t=ac.currentTime,P=SG.chime||[84,88,91,96];for(let i=0;i<n;i++)note(hz(P[i%P.length]+12*(Math.random()<.5?0:1)),t+Math.random()*d,1.6,v,"bell")};
+/* cascabeles de trineo: sacudidas rítmicas de campanitas metálicas */
+const jingle=(d=1.2,v=.05)=>{if(!ac||muted)return;const t0=ac.currentTime+.02,hp=ac.createBiquadFilter();hp.type="highpass";hp.frequency.value=2200;hp.connect(master);
+ for(let s=0;s<d/.13;s++){const t=t0+s*.13+(s%2?.02:0),k=Math.sin(Math.PI*(s*.13)/d);for(let j=0;j<5;j++){const f=2600+Math.random()*3800,g=ac.createGain(),tt=t+Math.random()*.025;
+  g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(v*k*.5,tt+.002);g.gain.exponentialRampToValueAtTime(.0001,tt+.18);g.connect(hp);osc("sine",f,tt,.2,g);osc("sine",f*1.47,tt,.12,g,.5)}}};
 const loop=()=>{if(!playing)return;setTimeout(loop,song(ac.currentTime+.05)*1000)};
 const btn=document.getElementById("snd");
 const draw=()=>{btn.innerHTML=muted?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 8a5 5 0 0 1 0 8M19.5 5.5a8.5 8.5 0 0 1 0 13"/></svg>'};
@@ -187,7 +195,7 @@ const startAudio=(delay=2.4)=>{try{if(!ac){ac=new (window.AudioContext||window.w
  ac.resume();if(!playing){playing=true;setTimeout(loop,delay*1000)}if(!auto)btn.hidden=false;draw()}catch(e){}};
 if(name)document.querySelectorAll("[data-name]").forEach(e=>e.textContent=e.dataset.name.replace("{n}",name));
 if(auto)document.body.classList.add("auto");
-return {name,auto,still,startAudio,chime,click};
+return {name,auto,still,startAudio,chime,click,whoosh,shimmer,jingle};
 })();
 
 {

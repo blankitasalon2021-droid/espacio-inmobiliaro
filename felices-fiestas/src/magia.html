@@ -132,27 +132,27 @@ const reset=()=>{timers.forEach(clearTimeout);timers=[];comets=[];sparks=[];rays
  lines.forEach(l=>l.classList.remove("on"));document.querySelector(".sig").classList.remove("on");document.querySelector(".brand").classList.remove("on");$("veil").classList.remove("on")};
 const play=()=>{reset();body.classList.add("playing");$("start").className="hide";EF.startAudio(.6);
  // 1. el sobre: estelas de luz alrededor
- at(.2,()=>{EF.whoosh(1.6,.22);comet(swirl(.5,.53,.05,.62,1.3,0),3200);comet(swirl(.5,.53,.62,.08,1.1,3),3600,1,.7)});
- at(2.2,()=>{body.classList.add("glow");EF.shimmer(1.2,10)});
+ at(.2,()=>{EF.jingle(1.6,.045);comet(swirl(.5,.53,.05,.62,1.3,0),3200);comet(swirl(.5,.53,.62,.08,1.1,3),3600,1,.7)});
+ at(2.2,()=>{body.classList.add("glow");EF.shimmer(1.2,10,.014)});
  at(3.4,()=>{comet(orbit(.5,.528,.3,.12,0,1.6),2600);comet(orbit(.5,.528,.34,.15,3.1,1.4),2600,0,.7)});
- at(5.3,()=>{burst(W*.496,H*.528,140,1.3);EF.whoosh(1,.3);EF.chime()});
+ at(5.3,()=>{burst(W*.496,H*.528,140,1.3);EF.jingle(1,.045);EF.chime(undefined,.03)});
  at(5.9,()=>$("flash").classList.add("on"));
  // 2. la marca
  at(6.5,()=>{$("s1").classList.remove("on");$("s2").classList.add("on");$("flash").classList.remove("on")});
- at(6.8,()=>{$("s2").classList.add("in");EF.shimmer(1.6,14);comet(orbit(.5,.41,.4,.13,0,2),4200);comet(orbit(.5,.41,.42,.16,3.14,1.8),4200,1,.6)});
+ at(6.8,()=>{$("s2").classList.add("in");EF.shimmer(1.6,14,.014);comet(orbit(.5,.41,.4,.13,0,2),4200);comet(orbit(.5,.41,.42,.16,3.14,1.8),4200,1,.6)});
  at(8.3,()=>{$("s2").classList.add("txt");comet(k=>[.08+k*.84,.78-Math.sin(k*3.14)*.08],2200,0,.8)});
- at(11.8,()=>{comet(swirl(.5,.41,.45,.02,1.5,1),1800);EF.whoosh(1.4,.25)});
- at(13.4,()=>{rays={t0:performance.now(),dur:1900};burst(W/2,H*.47,200,1.8);EF.chime([84,88,91,96,100])});
+ at(11.8,()=>{comet(swirl(.5,.41,.45,.02,1.5,1),1800);EF.jingle(1.4,.045)});
+ at(13.4,()=>{rays={t0:performance.now(),dur:1900};burst(W/2,H*.47,200,1.8);EF.chime([84,88,91,96,100],.03)});
  at(14.2,()=>$("flash").classList.add("on"));
  // 3. la carta
  at(14.9,()=>{$("s2").classList.remove("on");$("s3").classList.add("on");$("flash").classList.remove("on")});
- at(15.5,()=>{$("s3").classList.add("in");EF.shimmer(1,6)});
+ at(15.5,()=>{$("s3").classList.add("in");EF.shimmer(1,6,.014)});
  lines.forEach((l,i)=>at(17.2+i*.62,()=>l.classList.add("on")));
  const tl=17.2+lines.length*.62;
  at(tl+.6,()=>document.querySelector(".sig").classList.add("on"));
  at(tl+1.8,()=>{const r=document.querySelector(".brand").getBoundingClientRect(),s=st.getBoundingClientRect(),tx=(r.left+r.width/2-s.left)/s.width,ty=(r.top+r.height/2-s.top)/s.height;
    comet(k=>[.9-(.9-tx)*k,.95-(.95-ty)*k-Math.sin(k*3.14)*.12],1100,0,.9);
-   at(1.1,()=>{document.querySelector(".brand").classList.add("on");burst(tx*W,ty*H,90,.9);EF.shimmer(1.2,12)})});
+   at(1.1,()=>{document.querySelector(".brand").classList.add("on");burst(tx*W,ty*H,90,.9);EF.shimmer(1.2,12,.014)})});
  const end=tl+7.5;
  if(EF.auto)at(end,()=>$("veil").classList.add("on"));
  else at(end-2,()=>{$("start").textContent="VER OTRA VEZ";$("start").className="again"})};
