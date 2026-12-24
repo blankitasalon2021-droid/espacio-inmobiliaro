@@ -101,8 +101,8 @@ CHD = {'C':(36,[60,64,67]), 'G':(43,[59,62,65,67]), 'F':(41,[60,65,69])}
 ORDER = [1,2,3,4,5,6,7,8,17,18,19,20,21,22,23,24]
 T0 = BAR   # 1 compás de introducción
 # intro: arpegio de celesta brillante + cascabeles
-for k, m in enumerate([84,88,91,96,91,88]): add(celesta(m, E8, 0.45), k*E8, pan=-0.5+0.2*k)
-add(sleigh(0.6), 0.0, pan=0.4); add(sleigh(0.4), 3*E8, pan=0.4)
+for k, m in enumerate([84,88,91,96,91,88]): add(celesta(m, E8, 0.15), k*E8, pan=-0.5+0.2*k)
+add(sleigh(0.15), 0.0, pan=0.4)   # cascabel muy suave
 for i, b in enumerate(ORDER):
     t0 = T0 + i*BAR; bass, v = CHD[CH[b]]
     second = i >= 8
